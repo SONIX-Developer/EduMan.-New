@@ -1,0 +1,52 @@
+name: Extract EduMan reusable skills
+
+on:
+  push:
+    paths:
+      - ".github/workflows/extract-eduman-skills.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  extract-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Extract skills archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="archives/EduMan-Reusable-Skills.zip"
+          test -f "$archive"
+          mkdir -p /tmp/eduman-skills skills
+          unzip -q "$archive" -d /tmp/eduman-skills
+
+          entries=$(find /tmp/eduman-skills -mindepth 1 -maxdepth 1 | wc -l)
+          if [ "$entries" -eq 1 ] && [ -d "$(find /tmp/eduman-skills -mindepth 1 -maxdepth 1 -type d | head -n 1)" ]; then
+            root="$(find /tmp/eduman-skills -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+            cp -a "$root"/. skills/
+          else
+            cp -a /tmp/eduman-skills/. skills/
+          fi
+
+          count=$(find skills -type f -name SKILL.md | wc -l)
+          echo "Found $count SKILL.md files"
+          test "$count" -gt 0
+
+      - name: Commit extracted skills and remove temporary workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add skills/
+          rm .github/workflows/extract-eduman-skills.yml
+          git add -u .github/workflows/extract-eduman-skills.yml
+          git commit -m "Add extracted reusable EduMan skills"
+          git push origin HEAD:main
