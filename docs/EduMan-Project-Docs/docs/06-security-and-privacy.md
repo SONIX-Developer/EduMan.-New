@@ -1,56 +1,81 @@
 # 06. Security, Privacy & Child-Data Protection
 
-**Release Mandate:** Security and privacy controls are mandatory release gates. No feature is marked complete without positive and negative authorization tests.
+**Release mandate:** Security and privacy controls are mandatory release gates. Every protected feature requires positive and negative authorization tests.
 
----
+## 1. Identity and session security
+- Better Auth manages authentication, credentials and sessions.
+- Use secure, HTTP-only, appropriately scoped cookies and HTTPS.
+- Apply suitable password policy, email verification, session expiry and revocation.
+- Require stronger authentication/MFA for privileged Owner/Principal accounts where supported by the approved configuration.
+- Rate-limit sign-in, sign-up, verification, OTP and password-reset endpoints.
+- Never store raw passwords or expose session secrets to client-side JavaScript.
+- Email OTP and verification links must be short-lived and protected against replay.
 
-## 1. Authentication & Session Security
+## 2. Server-side authorization and tenant isolation
+- Deny by default: every protected route declares its required permission and resource scope.
+- Resolve the active organisation from the authenticated user's active membership. A client-supplied tenant header or body field is not authority.
+- Every tenant-owned database read and write must be scoped to the verified organisation.
+- Verify parent-student links on every child-data operation.
+- Verify teacher batch/subject assignments on every teacher operation.
+- Check tenant and role permissions before returning or mutating an R2 object.
+- Re-check authorization inside transactions for sensitive state changes where race conditions matter.
+- Use database constraints and, if correctly compatible with pooled connections, PostgreSQL RLS as defence in depth. RLS does not replace application authorization.
 
-- **Identity Provider:** Firebase Authentication handles credential storage, password hashing and password recovery. EduMan never stores raw passwords.
-- **Stateless Token Verification:** Every API request to Cloudflare Workers must include `Authorization: Bearer <Firebase_ID_Token>`. The Worker verifies JWT signature (against Google's public JWKS keys), `iss`, `aud`, `exp`, and `iat` before processing.
-- **Privileged Account Hygiene:** Enforce strong password policies, rate-limit authentication/invitation endpoints, and support MFA for `Owner/Principal` accounts.
-- **Session Lifecycle:** Short-lived ID tokens (1 hour) refreshed via Firebase SDK; revoking a user's `organisationMembership` immediately blocks API access on the next request.
+## 3. Database, secrets and runtime
+- Keep Neon credentials, Better Auth secrets, Resend API keys and Cloudflare credentials in encrypted environment secret stores.
+- Never commit real .env files or credentials.
+- Use separate development, preview and production credentials/databases.
+- Use least-privilege database roles.
+- Validate request input server-side with explicit schemas and length, enum and range limits.
+- Use parameterized SQL through Drizzle.
+- Configure CORS with an explicit origin allowlist where cross-origin requests are needed.
+- Apply security headers and a reviewed Content Security Policy.
+- Do not log passwords, cookies, tokens, full student records or unnecessary PII.
 
----
+## 4. R2 file security
+- R2 buckets remain private by default.
+- Generate opaque object keys; do not include student names, phone numbers or statutory identifiers.
+- Enforce file size, content signature and allowed type.
+- Authorize upload/download/delete against the active tenant and user's role or verified child relationship.
+- Use short-lived signed access or an authenticated Worker route.
+- Set safe content disposition and prevent untrusted HTML/SVG from executing in the application origin.
+- Test unauthenticated, cross-tenant and unauthorized file access.
 
-## 2. Authorization & Tenant Isolation
+## 5. Resend and Turnstile
+- Resend API keys are server-only secrets.
+- Implement delivery failure handling, retry limits and quota safeguards.
+- Verify Turnstile tokens server-side through Siteverify. Reject invalid, expired or reused tokens.
+- Apply rate limits independently of Turnstile; a CAPTCHA is not a substitute for abuse controls.
 
-- **Deny-by-Default RBAC:** Every Worker route declares required role(s) and resource predicates. Unmapped routes return `403 Forbidden`.
-- **Cross-Tenant Boundary Enforcement:**
-  - Layer 1 (API): Worker derives `organisationId` from verified `organisationMemberships` and injects it into all reads/writes.
-  - Layer 2 (Database): Firestore Security Rules independently enforce `resource.data.organisationId == request.auth.token.orgId` (or deny direct client writes entirely, routing all mutations through Workers).
-  - Layer 3 (Storage): Bucket objects are private (`publicAccessPrevention`); downloads require an authorized Worker check.
-- **Input Validation & Injection Defence:** Strict schema validation (e.g., Zod) at every Worker endpoint checking types, lengths, enums and ownership invariants. React auto-escaping + strict Content-Security-Policy (CSP) prevent XSS.
-- **CORS & Secrets:** Explicit origin allowlist for the EduMan frontend domain; all API keys and service credentials stored exclusively in encrypted Cloudflare Worker Secrets.
+## 6. Auditability
+Create append-only audit events for sensitive actions, including attendance finalisation and edits, fee payment creation/voiding/adjustments, parent-child link changes, staff permission changes and bulk exports.
 
----
+Audit records should include actor, organisation, action, target, timestamp and a safe reason/context. Avoid storing full before/after student records when a minimal change summary is sufficient. Ordinary users must not be able to edit or delete audit history.
 
-## 3. Auditability & File Security
+## 7. Child-data protection and India privacy alignment
+EduMan handles personal information about minors. Privacy-by-design is mandatory.
+- Determine the institution's and EduMan operator's legal roles through qualified legal review and contracts.
+- Design parent/guardian verification and consent workflows appropriate to applicable Indian law and rules in force at launch.
+- Do not assume that an account labelled Parent alone proves legal authority or consent.
+- Minimise student data collection. Make statutory identifiers optional unless an institution has a documented lawful need.
+- Do not use student personal data to train external AI models.
+- Do not build behavioural advertising, profiling or student ranking features.
+- Provide documented workflows for access, correction, erasure/retention review and grievance handling, subject to applicable record-retention obligations.
+- Publish accurate privacy notices and retention schedules before production use.
+- Obtain qualified legal review of DPDP Act 2023 obligations and rules/notifications in force at launch. This document is not legal advice.
 
-- **Immutable Audit Trail (`auditLogs`):** Mandatory logging for:
-  - Post-finalisation attendance edits
-  - Fee payment creation, voiding or discount/fine changes
-  - Parent-student link creation, modification or revocation
-  - Staff role/permission changes and bulk data exports
-- **Safe File Handling:** Enforce max file size (e.g., 10 MB), MIME-type allowlist (`PDF`, `PNG`, `JPEG`, `WEBP`), server-generated UUID object keys and `Content-Disposition` headers to prevent stored XSS.
+## 8. PWA and client-side data
+- Cache only the application shell and static assets by default.
+- Do not cache authenticated student records, fee information, report cards or private files in service-worker caches.
+- Clear sensitive in-memory state on sign-out and organisation/child switching.
+- Do not put tokens or sensitive data in URLs, analytics events or browser local storage.
 
----
-
-## 4. Child-Data Protection & Indian Privacy Compliance (DPDP Act, 2023)
-
-Because EduMan processes educational and personal records of minors, privacy-by-design is mandatory:
-
-1. **Applicable Indian Legal Alignment (Digital Personal Data Protection Act, 2023):**
-   - **Data Fiduciary / Processor Clarity:** Educational institutions act as Data Fiduciaries for their student records; EduMan operates as a Data Processor enforcing strict tenant isolation and contractual purpose limitation. *(Note: Obtain formal legal review prior to commercial launch.)*
-   - **Verifiable Parental Consent & Account Model:** Because children under 18 require verifiable parental consent under Section 9 of the DPDP Act, EduMan grants account access exclusively to verified Parents/Guardians in v1 and excludes direct child logins.
-   - **No Behavioural Tracking or Profiling:** EduMan prohibits tracking, behavioural monitoring, targeted advertising or profiling of children.
-2. **Data Minimisation:** Collect only operational student fields required by the institution. Sensitive identifiers (e.g., APAAR ID, PEN, blood group) are optional and visibility-restricted.
-3. **Data Principal Rights Workflows:** Provide documented institute workflows for parents to:
-   - **Access** their linked child's personal data summary
-   - **Request Correction** of inaccurate student/parent details
-   - **Request Erasure / Retention Expiry** subject to statutory school record-keeping obligations
-   - **Grievance Redressal** via published institute and platform contact channels
-4. **Safety Defaults:**
-   - Zero public student directories or public profile URLs.
-   - Zero public file links for student documents or report cards.
-   - **Responsible AI Guardrails:** Student PII is never used to train external AI models; AI cannot rank students, infer sensitive traits or send messages without explicit human review.
+## 9. Mandatory security tests
+- Tenant A cannot read, update, delete or export Tenant B records.
+- Parent cannot access an unlinked child.
+- Teacher cannot access an unassigned batch or subject.
+- Revoked parent links and memberships stop granting access.
+- Invalid/expired sessions and Turnstile tokens are rejected.
+- Unauthorized R2 object access is denied.
+- Sensitive mutations create audit events.
+- No secrets or student PII appear in client bundles, logs or repository history.

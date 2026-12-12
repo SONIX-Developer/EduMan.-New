@@ -1,96 +1,72 @@
 # 01. Product Blueprint — EduMan.
 
 **Tagline:** Manage Every Student  
-**Category:** Multi-Tenant Education Management SaaS (Web & PWA)
+**Category:** Multi-tenant Education Management SaaS (Web & PWA)
 
----
+## 1. Product vision
+EduMan is a secure education operations platform for non-technical administrators, teachers and parents. It replaces paper registers, manual fee ledgers, disconnected spreadsheets and fragmented communication with structured, auditable workflows.
 
-## 1. Product Vision & Purpose
+### Core principles
+1. Simple everyday workflows.
+2. Reliable persistence and explicit action states.
+3. Privacy through strict institute-level tenant isolation.
+4. Affordable, free-first infrastructure with visible quota controls.
+5. Auditability for sensitive operations.
+6. Honest status reporting backed by test evidence.
 
-**EduMan.** (*Education Management*) is a unified, secure education operations platform built for non-technical administrators, teachers and parents. It replaces paper attendance registers, manual fee ledgers, disconnected spreadsheets and fragmented messaging groups with structured, auditable workflows.
-
-### Core Product Principles
-1. **Simple:** Everyday tasks require zero technical training.
-2. **Reliable:** Saved actions persist cleanly, display deterministic states and prevent silent data corruption.
-3. **Private:** Strict institute-level tenant isolation; student records are visible only to authorised staff and verified parents.
-4. **Affordable:** Built on a free-first infrastructure architecture with predictable operating limits.
-5. **Accountable:** Sensitive mutations (attendance edits, fee adjustments, parent linking) require explicit permission and generate audit trails.
-6. **Honest:** No feature, security control or compliance posture is claimed without verifiable test evidence.
-
----
-
-## 2. Target Institutions & Users
-
-| Institution Segment | Primary Operational Needs |
+## 2. Target institutions
+| Institution | Primary needs |
 |---|---|
-| **Schools (K–12)** | Class/section structure, daily/period attendance, annual/term fees, circulars, report cards and multi-child parent access. |
-| **Coaching Centres & Tuition Classes** | Batch-wise scheduling, daily batch attendance, instalment fee tracking, homework/material sharing and parent reminders. |
-| **Academies & Training Institutes** | Course/batch enrolments, instructor timetables, fee receipts and structured announcements. |
-| **Multi-Branch Organisations** | Isolated branch/institute workspaces under one `Owner/Principal` account with clean workspace switching. |
+| Schools (K–12) | Classes, attendance, fees, circulars, report cards and parent access |
+| Coaching centres and tuition classes | Batch schedules, attendance, instalments and study materials |
+| Academies and training institutes | Course/batch enrolments, timetables and receipts |
+| Multi-branch organisations | Separate workspaces and branch switching |
 
----
+## 3. Core functional modules
+1. Institute, branch and academic-session setup.
+2. Student management.
+3. Verified parent/guardian linking and multi-child switching.
+4. Staff management and assignments.
+5. Courses, subjects, classes, sections and batches.
+6. Attendance with review, finalisation and audit history.
+7. Fee structures, external payment recording and receipts.
+8. Timetable, events and calendar.
+9. Classwork, homework, study materials and exams.
+10. Communication, reports and optional human-reviewed AI drafting.
 
-## 3. Product Structure & Core Modules
-
-EduMan is organised into **10 core functional modules**:
-1. **Institute & Workspace Setup:** Organisation profile, unique organisation code, branches, academic sessions/years and workspace switching.
-2. **Student Management:** Central student directory, roll/GR/UID identifiers, batch/class placement, status tracking and document metadata.
-3. **Parent & Guardian Linking:** Parent accounts, verified contact info, multi-child linking and controlled correction requests.
-4. **Staff Management:** Teacher/staff profiles, subject/batch assignments and leave requests (excluding payroll).
-5. **Academics (Courses, Subjects & Batches):** Academic hierarchy, class/section/batch definitions, subject mappings and student enrolments.
-6. **Attendance:** Batch/class attendance register with mandatory teacher review before finalisation, post-finalisation audit trail and parent visibility.
-7. **Fee Management:** Fee structures, instalments, discounts/fines, external payment recording (cash/UPI/bank transfer), balances and downloadable receipts.
-8. **Timetable, Events & Calendar:** Class/period schedules, teacher allocations, holidays and institute events.
-9. **Homework, Study Materials & Exams:** Classwork/homework posts, study PDFs/attachments, exam setup, marks entry and published results.
-10. **Communication, Reports & Optional AI Drafting:** Circulars, announcements, parent-teacher queries, role-scoped exports and human-approved AI notice drafts.
-
----
-
-## 4. Scope Boundaries (v1 Initial Release)
-
-| In Initial Scope | Explicitly Excluded from Initial Scope |
+## 4. v1 scope boundaries
+| Included | Excluded unless separately approved |
 |---|---|
-| Multi-institute / multi-branch workspaces | In-app payment gateway / money custody (external payment logging only) |
-| 3 core roles: `Owner/Principal`, `Teacher/Staff`, `Parent` | Independent student login credentials |
-| Multi-child parent account with active student switcher | Online student homework submission / file upload by students |
-| Batch/class attendance with teacher review & audit log | Automated WhatsApp sending |
-| External fee tracking, balances, receipts & reminders | Staff salary and payroll processing |
-| Timetable, calendar events, circulars & classwork/homework | Institute expense / accounting ledger |
-| Exam marks & published results / report card view | Library, transport, hostel and inventory management |
-| Responsive Web App + PWA support | Automated certificate generation & unreviewed AI actions |
+| Three operational roles: Owner/Principal, Teacher/Staff, Parent | Independent student logins |
+| Multi-institute and multi-branch workspaces | Online payment gateway or custody of funds |
+| Parent access to verified linked children | Student homework submissions |
+| Attendance with review and audit | Automated WhatsApp sending |
+| External fee tracking and receipts | Payroll and expense accounting |
+| Timetable, circulars, homework and results | Library, transport, hostel and inventory |
+| Responsive web application and PWA | Unreviewed AI actions |
 
----
+## 5. Reference study
+EduSprint Pro was reviewed only as a functional reference for parent-facing expectations. EduMan must implement original screens, data structures and workflows. The recording showed parent/student portal flows; it did not establish the reference product's backend design or staff/admin workflows.
 
-## 5. Reference Study: EduSprint Pro Parent/Student Portal
+## 6. Confirmed technical baseline
+- Next.js + React 19 + TypeScript
+- Cloudflare Workers with OpenNext
+- Neon PostgreSQL with Hyperdrive connectivity
+- Drizzle ORM and migrations
+- Better Auth
+- Cloudflare R2 private object storage
+- Resend transactional email
+- Cloudflare Turnstile
+- GitHub source control and CI
 
-Analysis of the supplied parent/student mobile app recording (`EduSprint Pro v2.0.19`, MVM Educational Campus) establishes baseline user expectations for parent-facing workflows.
+See [05 — Technical Architecture](05-technical-architecture.md) and [09 — Service Architecture & Operations](09-service-architecture-and-operations.md). Do not substitute Firebase/Firestore, Supabase, Clerk or another provider without an explicit architecture decision.
 
-### A. Strictly Observed Functionality (From Video Evidence)
-1. **Session Verification & Academic Year Context:** Splash verification (`Verifying saved student`) leading to an institution-branded header (`MVM EDUCATIONAL CAMPUS`), active student card (`Name`, `Class: X - B`, `UID: MVM9797`), and active academic session badge (`2026-2027`) with a `Change Year` option in the menu.
-2. **Dashboard Quick-Action Grid (8 Modules):** `Student Profile`, `Parent Profile`, `Attendance` (with unread badge count), `Timetable`, `Event`, `Student Activity`, `ECampus`, and `Fees`.
-3. **Dashboard Live Feed Tabs:** Horizontal tabbed preview directly on the home screen for `Events`, `Attendance` (date-range summary donut + Present/Absent counts), `Class Work`, and `Home Work`, each showing empty-state handling (`Events Not Found!`) or recent items.
-4. **Student Profile Screen:** Displays initials/photo avatar, masked phone (`99******31`), `Roll No`, `Blood Group`, `Class`, and expandable `Full Details` (mother's name, section, division, UID, GR number, gender, house, DOB, caste/category, address, and Indian statutory IDs: `Saral Number`, `Apaar ID`, `PEN Number`, `Academic Bank Credit Number`).
-5. **Parent Profile Screen:** Displays parent name, relation (`FATHER`), contact info (email, masked mobile, DOB), professional details (profession, company, designation) and academic background.
-6. **Attendance Calendar Screen:** Monthly calendar grid with colour-coded circular day markers (`Present` green, `Absent` red, `Holiday` purple), month navigation arrows, and a `Monthly Summary` donut chart showing percentage and day counts.
-7. **Timetable Screen:** Horizontal week-strip date selector with month toggle and period-by-period cards (`Period 1-ENGLISH`, subject name, assigned teacher name, total period count pill).
-8. **Student Activity Screen:** Date strip + search bar + segmented toggle between `Class Work` and `Home Work`, listing period/subject entries, descriptions, teacher names, and empty state (`Nothing has been posted yet`).
-9. **ECampus Communication Hub:** Sub-menu for `Ecampus Circular` (expandable notices with attachment counts), `Ecampus Message` (school-wide announcements/rules with search), and `Achievements`.
-10. **Fees Details Screen:** Displays `Paid Fee`, `Due Fee`, `Total Fee` summary cards and a `Pay Fees` action button.
-11. **Bottom-Sheet Navigation & Student Switcher Entry Point:** Floating menu button opens a drawer with top quick links (`Home`, `Notification`, `Students`, `Settings`) plus module shortcuts (`Photo Gallery`, `Report Card`, `Contact Us`, `Change Year`). `Settings` exposes `Manage Students`, `Change Password`, `App Theme` (10 colour swatches with confirmation dialog), `App Version`, and `Sign Out`.
+## 7. Open decisions
+1. Subscription pricing, institution limits and billing cadence.
+2. Final sub-role permission granularity for delegated staff.
+3. Which statutory student identifiers are optional or institution-configurable.
+4. Production backup retention, recovery objectives and independent backup destination.
+5. Final domain and production email-sending domain.
+6. Additional background-processing or analytics requirements after workload evidence exists.
 
-### B. Assumptions & EduMan Adaptations (Not Directly Observed in Video)
-- **Multi-Child Switching Mechanics:** While `Students` (menu) and `Manage Students` (settings) were observed in EduSprint Pro, the multi-child switcher modal itself was not opened in the recording. EduMan will implement an explicit, one-tap **Active Child Switcher** in the persistent top bar and dashboard header that reloads all scoped modules for the selected child.
-- **Online Payment Gateway (`Pay Fees`):** EduSprint Pro displays a `Pay Fees` button, but the checkout flow was not opened. Per EduMan's confirmed scope, EduMan replaces online checkout with **Fee Summary, Instalment Schedule, Payment History, and Downloadable Receipts** for externally collected payments.
-- **Theme Engine:** Unlike EduSprint Pro's 10 arbitrary user-selectable colours, EduMan enforces its official brand identity (`#204E72` Primary Blue, `#3F6038` Primary Green) with **Light Mode** and **Carbon-Black Dark Mode** for visual consistency and contrast compliance.
-- **Unobserved Backend / Staff Screens:** Owner/Principal and Teacher/Staff interfaces were not in the recording; EduMan designs these from first principles to fulfil the confirmed 3-role architecture.
-
----
-
-## 6. Undecided / Open Decisions
-
-The following items are intentionally left open and must be resolved via documented product decisions before commercial launch:
-1. **Pricing & Subscription Tiers:** Free vs. paid tier thresholds (student count caps, branch limits, storage caps) and INR billing cadence are undecided.
-2. **File Storage Provider Selection:** Choice between **Cloudflare R2** (zero-egress cost profile) and **Firebase Storage** (requires Blaze billing plan) awaits Phase 0 cost/architecture sign-off.
-3. **SMS & Email Notification Policy:** Whether transactional email (`Resend` free tier: 100/day, 3,000/month) is enabled at MVP and whether optional paid SMS gateways will ever be integrated.
-4. **Sub-Role Granularity:** Whether `Owner/Principal` and `Teacher/Staff` require finer permission toggles (e.g., Accountant or Receptionist sub-scopes) in v1.1 after initial launch.
-5. **Statutory Student Fields:** Which Indian educational identifiers (`APAAR ID`, `PEN`, `GR Number`, `Saral ID`) are optional vs. institution-configured for schools vs. coaching centres.
+Core database, authentication, storage, email, bot-protection and runtime providers are selected; they are not open provider choices.
