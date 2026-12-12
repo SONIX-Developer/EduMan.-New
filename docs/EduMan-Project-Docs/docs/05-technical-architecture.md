@@ -1,77 +1,100 @@
 # 05. Technical Architecture
 
-**Architecture Style:** Serverless Edge API + Document Store + SPA/PWA Frontend  
-**Core Mandate:** Zero secrets in client code; all authorization, tenant scoping and privileged mutations execute server-side on Cloudflare Workers.
+**Architecture style:** Next.js application on Cloudflare Workers, backed by relational PostgreSQL.  
+**Runtime adapter:** OpenNext for Cloudflare.  
+**Authority boundary:** Authentication, authorization, tenant scoping and privileged mutations are enforced server-side.
 
----
-
-## 1. Recommended Technology Stack
-
-| Layer | Selection | Responsibility & Constraints |
+## 1. Selected technology stack
+| Layer | Selected service | Responsibility |
 |---|---|---|
-| **Frontend** | **React 19 + TypeScript + Vite** | Mobile-first responsive SPA with PWA service worker (`vite-plugin-pwa`), Tailwind CSS design tokens and client-side routing. |
-| **Backend / API** | **Cloudflare Workers** (Hono / TypeScript) | Stateless REST/JSON API handling token verification, RBAC, tenant scoping, business invariants, audit logging and exports. |
-| **Authentication** | **Firebase Authentication** | Email/password & Google Sign-In; issues short-lived JWT ID tokens verified server-side on every Worker request. |
-| **Primary Database** | **Cloud Firestore** | Multi-tenant operational document store; accessed via Worker API (using REST/compatible SDK) + strict Firestore Security Rules as defence-in-depth. |
-| **File Storage** | **Cloudflare R2** *(Primary)* or **Firebase Storage** *(if Blaze approved)* | Private-by-default object storage for circulars, study materials and fee receipts via short-lived signed/proxied Worker URLs. |
-| **Transactional Email** | **Resend** *(Optional)* | Server-side parent invites and approved notices within free-tier quotas (100/day, 3,000/month). |
-| **Observability** | **Cloudflare Workers Logs + Structured Audit Collection** | Request tracing and immutable security/business audit events without logging PII or tokens. |
+| Application | Next.js + React 19 + TypeScript | Responsive web application and PWA |
+| Styling | Tailwind CSS | Design tokens and responsive UI |
+| Runtime / hosting | Cloudflare Workers | Server-side Next.js runtime and application endpoints |
+| Next.js adapter | OpenNext for Cloudflare | Builds and adapts Next.js for Workers |
+| Database | Neon PostgreSQL | Relational system of record |
+| Database connectivity | Cloudflare Hyperdrive | Worker-to-Postgres connection pooling and optimization |
+| ORM / migrations | Drizzle ORM + Drizzle Kit | Typed queries, schema definitions and versioned migrations |
+| Authentication | Better Auth | Credentials, sessions, account lifecycle and auth flows |
+| Object storage | Cloudflare R2 | Private files and attachments |
+| Transactional email | Resend | Verification, OTP, password reset and approved messages |
+| Bot protection | Cloudflare Turnstile | Public form abuse protection with server-side Siteverify |
+| Source control / CI | GitHub | Version control, reviews and automated checks |
 
-### Phase 0 Architecture Decision Gate
-Before full feature generation, execute a lightweight technical spike verifying:
-1. Firebase ID token JWT signature/issuer/audience verification in the Cloudflare Workers V8 isolate runtime (using Web Crypto / `jose` rather than Node-dependent `firebase-admin`).
-2. Firestore REST API / Workers-compatible client latency and composite index behaviour.
-3. Final storage choice (Cloudflare R2 vs. Firebase Storage) aligned with zero-billing constraints.
+Do not add Supabase, Firebase Authentication, Firestore or Clerk alongside the selected services. A provider change requires a documented Architecture Decision Record (ADR) and explicit approval.
 
----
+## 2. Logical request architecture
+Browser / PWA → Cloudflare Workers + OpenNext → Better Auth session → server-side organisation/role/resource authorization → Drizzle → Hyperdrive → Neon PostgreSQL.
 
-## 2. Logical System Modules
+The Worker application also accesses private R2 objects, sends transactional email through Resend, and validates Turnstile tokens through Siteverify. The browser never receives privileged database credentials or service secrets.
 
-```text
-[React PWA Client]
-   │  HTTPS + Bearer <Firebase_ID_Token> + X-Organisation-Id
-   ▼
-[Cloudflare Worker API Gateway]
-   ├── 1. Auth & Session Middleware (Verify JWT, load user & active membership)
-   ├── 2. RBAC & Scope Guard (Enforce Role + Batch/Child boundary)
-   ├── 3. Core Domain Services:
-   │      ├── Tenant & Academic Service (Orgs, Branches, Sessions, Batches)
-   │      ├── People & Linking Service (Students, Staff, Parent-Student Links)
-   │      ├── Attendance Service (Draft -> Review -> Finalise -> Audit)
-   │      ├── Fee Ledger Service (Structures, External Payments, Receipts)
-   │      ├── Learning & Schedule Service (Timetable, Homework, Exams, Results)
-   │      └── Comms & AI Draft Service (Circulars, Queries, Human-Gated AI)
-   └── 4. Persistence & Storage Adapters (Firestore + R2/Storage + Resend)
-```
+## 3. Database and data model
+PostgreSQL is the source of truth. Use relational constraints, foreign keys, indexes and transactions for school, user, membership, academic, attendance, fee and communication records.
 
----
+Core entities are expected to include:
+- Users and Better Auth identity/session tables.
+- Organisations, branches and organisation memberships.
+- Academic sessions, courses, batches, subjects and enrolments.
+- Students, staff and verified parent-student links.
+- Attendance registers and attendance records.
+- Fee structures, student fee accounts, payments and receipts.
+- Timetable slots, events, classwork, homework and attachments.
+- Exams, marks and published results.
+- Circulars, queries, notifications and append-only audit events.
 
-## 3. Multi-Tenant Database Structure (Cloud Firestore)
+Every tenant-owned record must carry an organisation key or be reachable through a relation checked against the active tenant. Use composite uniqueness and foreign-key constraints where appropriate to prevent cross-tenant relationships.
 
-Every tenant-owned collection carries a mandatory, server-enforced `organisationId` field.
+### Database access rules
+- Use Drizzle for application queries and Drizzle Kit for versioned migrations.
+- Keep migrations in source control and apply them through a reviewed process.
+- Use parameterized queries and server-side schema validation.
+- Use transactions for multi-record operations such as fee adjustments, attendance finalisation and parent-link changes.
+- Consider PostgreSQL Row-Level Security as defence in depth only after validating pooled connection/session-context behaviour. Application authorization and tenant-scoped queries remain mandatory.
+- Never expose Neon credentials or database admin credentials to the browser.
 
-### Top-Level Collections
-1. `users/{userId}` — Global user profile (`email`, `displayName`, `phone`, `status`, `createdAt`).
-2. `organisations/{organisationId}` — Institute/branch record (`name`, `code`, `logoUrl`, `activeSessionId`, `ownerUserId`, `settings`).
-3. `organisationMemberships/{membershipId}` — Composite key `{organisationId}_{userId}` (`organisationId`, `userId`, `role`: `'owner' | 'staff' | 'parent'`, `subPermissions[]`, `assignedBatchIds[]`, `status`).
-4. `academicSessions/{sessionId}` — `{organisationId, name, startDate, endDate, isCurrent}`.
-5. `batches/{batchId}` — `{organisationId, sessionId, courseName, name, section, subjects[], teacherIds[]}`.
-6. `students/{studentId}` — `{organisationId, sessionId, batchId, uid, grNumber, rollNo, fullName, dob, gender, guardianSummary, statutoryIds, status}`.
-7. `parentStudentLinks/{linkId}` — Composite `{organisationId}_{parentUserId}_{studentId}` (`organisationId`, `parentUserId`, `studentId`, `relation`, `status`: `'pending' | 'active' | 'revoked'`, `verifiedBy`, `verifiedAt`).
-8. `staff/{staffId}` — `{organisationId, userId, fullName, designation, subjects[], assignedBatchIds[], status}`.
-9. `attendance/{attendanceId}` — Composite `{organisationId}_{batchId}_{date}` (`organisationId`, `batchId`, `date`, `status`: `'draft' | 'finalised'`, `records: { [studentId]: 'P'|'A'|'L' }`, `finalisedBy`, `finalisedAt`).
-10. `feeStructures/{structureId}` & `studentFees/{studentFeeId}` — `{organisationId, studentId, sessionId, totalAmount, discountAmount, fineAmount, paidAmount, dueAmount, instalments[]}`.
-11. `feePayments/{paymentId}` — `{organisationId, studentFeeId, studentId, amount, mode, referenceNo, receiptNo, paidDate, recordedBy, status}`.
-12. `timetableSlots/{slotId}` — `{organisationId, sessionId, batchId, dayOfWeek, periodNo, startTime, endTime, subject, teacherId}`.
-13. `activities/{activityId}` — `{organisationId, batchId, subject, type`: `'classwork' | 'homework'`, `date, title, description, attachmentKeys[], createdBy}`.
-14. `exams/{examId}` & `examResults/{resultId}` — `{organisationId, examId, studentId, marksBySubject, total, percentage, published}`.
-15. `circulars/{circularId}` & `queries/{queryId}` — Announcements, circulars and parent-teacher query threads.
-16. `auditLogs/{logId}` — Append-only records (`organisationId`, `actorId`, `actorRole`, `action`, `targetType`, `targetId`, `reason`, `before`, `after`, `timestamp`).
+## 4. Authentication and authorization
+Better Auth handles authentication and session lifecycle. It does not replace EduMan's domain authorization.
 
----
+For every protected operation, the server verifies:
+1. The session is valid and the account is active.
+2. The user has an active membership in the selected organisation.
+3. The role and delegated permission allow the operation.
+4. The target resource belongs to that organisation.
+5. A parent has an active verified link to the requested child, or a teacher has the relevant batch/subject assignment.
 
-## 4. Multi-Tenant Isolation Strategy
+Never trust a client-supplied organisationId, role, userId or studentId without resolving and validating the relationship server-side.
 
-- **Server-Derived Tenant Context:** The Worker extracts `X-Organisation-Id`, queries `organisationMemberships/{orgId}_{uid}`, and rejects requests if `status !== 'active'`. Client-supplied `organisationId` inside JSON bodies is ignored/overwritten by the verified server context.
-- **Query Scoping:** Every Firestore query includes `where('organisationId', '==', verifiedOrgId)` plus role-specific filters (`batchId in assignedBatchIds` for Teachers; `studentId in verifiedLinkedStudentIds` for Parents).
-- **Storage Path Isolation:** Files are stored under `{organisationId}/{category}/{entityId}/{uuid}-{filename}` and served only after Worker permission verification.
+## 5. Object storage
+Use Cloudflare R2 for private objects such as institute logos, circular attachments, study materials, profile images and generated receipts.
+- Keep buckets private; do not enable public listing or public student-document URLs.
+- Store object keys and metadata in PostgreSQL, not file bytes.
+- Use server-generated object keys and enforce size/type limits.
+- Authorize every upload, download, replacement and deletion.
+- Use short-lived signed access or authenticated Worker proxying after checking tenant and role permissions.
+- Validate file content and MIME type; never trust a filename or browser-provided content type alone.
+- Avoid personal data in object keys.
+
+## 6. Email and bot protection
+Resend is the transactional email provider. Better Auth email flows should call a controlled server-side email adapter for verification, OTP and password reset messages. Add school invitations and approved operational notices only when those workflows are implemented.
+
+Cloudflare Turnstile protects selected public forms. The server must call Siteverify and reject missing, invalid, expired or replayed tokens. A client-side widget alone is not protection.
+
+## 7. Runtime and deployment
+- Deploy Next.js to Cloudflare Workers using the OpenNext adapter.
+- Keep Worker bindings and secrets environment-specific.
+- Use Hyperdrive for Neon connectivity where compatible with the selected driver and runtime.
+- Verify OpenNext, Better Auth, Drizzle and database-driver compatibility in a technical spike before feature implementation.
+- Do not switch to Vinext or another adapter without an explicit ADR and approval.
+- Do not deploy or alter production resources without approval.
+
+## 8. Background work and optional services
+Cloudflare Queues may be introduced when reliable asynchronous processing is required for bulk email, report generation or retryable workloads. It is not a mandatory MVP dependency.
+
+Sentry may be used for application error monitoring. Better Stack or an equivalent service may be used for external uptime checks. PostHog or product analytics should be deferred until there is a justified product question and a privacy-reviewed event plan. Never collect identifiable student activity for behavioural profiling.
+
+## 9. Architecture invariants
+- PostgreSQL remains the source of truth.
+- Tenant isolation and role checks happen on the server for every request.
+- Sensitive student files remain private.
+- No secrets in client bundles, logs or repository files.
+- No direct student accounts in v1.
+- No production claim is marked tested without dated evidence.
