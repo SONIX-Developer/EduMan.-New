@@ -31,3 +31,6 @@ coverage/
 *.pem
 *.tsbuildinfo
 npm-debug.log*
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/

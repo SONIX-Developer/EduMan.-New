@@ -28,7 +28,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["pg"],
+  serverExternalPackages: ["pg", "pg-cloudflare"],
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
