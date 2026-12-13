@@ -1,0 +1,2 @@
+CREATE TYPE "public"."institute_kind" AS ENUM('tuition', 'classes', 'academy', 'institute', 'organization');--> statement-breakpoint
+ALTER TABLE "organisations" ADD COLUMN "kind" "institute_kind" DEFAULT 'institute' NOT NULL;
