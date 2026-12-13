@@ -1,14 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Icon } from "./icons";
 
-export function ThemeToggle({ compact = false }: { compact?: boolean }) {
-  const [dark, setDark] = useState(false);
+function subscribeToTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
 
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
+function getThemeSnapshot() {
+  return document.documentElement.classList.contains("dark");
+}
+
+export function ThemeToggle({ compact = false }: { compact?: boolean }) {
+  const dark = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, () => false);
 
   function toggle() {
     const next = !document.documentElement.classList.contains("dark");
@@ -18,7 +24,6 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
     } catch {
       // Storage can be unavailable in private mode; theming still works for this page.
     }
-    setDark(next);
   }
 
   return (

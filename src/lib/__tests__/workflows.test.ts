@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach, afterEach } from "vitest";
 import { getDb } from "../../lib/db";
-import { eq, sql } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import {
   organisations,
   students,
@@ -44,12 +44,12 @@ beforeEach(async () => {
   let [academicSession] = await testDb
     .select()
     .from(academicSessions)
-    .where(eq(academicSessions.organisationId, org.id))
+    .where(eq(academicSessions.organisationId, org!.id))
     .limit(1);
 
   // Use seeded academic session if not found
   if (!academicSession) {
-    academicSession = { id: SEED_ACADEMIC_SESSION, organisationId: org.id };
+    academicSession = { id: SEED_ACADEMIC_SESSION, organisationId: org!.id } as any;
   }
 
   // Ensure fee structure exists for the academic session
@@ -57,8 +57,7 @@ beforeEach(async () => {
     .select()
     .from(feeStructures)
     .where(
-      eq(feeStructures.organisationId, org.id),
-      eq(feeStructures.academicSessionId, academicSession.id)
+      and(eq(feeStructures.organisationId, org!.id), eq(feeStructures.academicSessionId, academicSession.id))
     )
     .limit(1);
 
@@ -67,7 +66,7 @@ beforeEach(async () => {
     const structureId = `test-structure-${Date.now()}`;
     await testDb.insert(feeStructures).values({
       id: structureId,
-      organisationId: org.id,
+      organisationId: org!.id,
       academicSessionId: academicSession.id,
       name: "Test Fee Structure",
       batchId: null,
@@ -76,7 +75,7 @@ beforeEach(async () => {
       dueDay: 1,
       active: true,
     });
-    structure = { id: structureId };
+    structure = { id: structureId } as any;
   }
 
   // Store structure ID for use in tests
@@ -112,7 +111,7 @@ describe("End-to-end critical workflows", () => {
         const accountId = `test-account-${Date.now()}`;
         await testDb.insert(feeAccounts).values({
           id: accountId,
-          organisationId: org.id,
+          organisationId: org!.id,
           studentId,
           structureId: (global as any).testStructureId,
           totalPaise: 150000,
@@ -120,14 +119,14 @@ describe("End-to-end critical workflows", () => {
           finePaise: 0,
         });
 
-        feeAccount = { id: accountId };
+        feeAccount = { id: accountId } as any;
       }
 
       // Record a payment using the fee account
       const paymentId = `test-payment-${Date.now()}`;
       await testDb.insert(payments).values({
         id: paymentId,
-        organisationId: org.id,
+        organisationId: org!.id,
         studentId,
         feeAccountId: feeAccount.id,
         amountPaise: 150000,
@@ -164,7 +163,7 @@ describe("End-to-end critical workflows", () => {
         .select()
         .from(attendanceRegisters)
         .where(
-          eq(attendanceRegisters.organisationId, org.id)
+          eq(attendanceRegisters.organisationId, org!.id)
         )
         .limit(5);
 
@@ -187,7 +186,7 @@ describe("End-to-end critical workflows", () => {
       const examData = await testDb
         .select()
         .from(exams)
-        .where(eq(exams.organisationId, org.id));
+        .where(eq(exams.organisationId, org!.id));
 
       // Verify we can query exam data
       expect(Array.isArray(examData)).toBe(true);
@@ -207,7 +206,7 @@ describe("End-to-end critical workflows", () => {
       const links = await testDb
         .select()
         .from(parentStudentLinks)
-        .where(eq(parentStudentLinks.organisationId, org.id));
+        .where(eq(parentStudentLinks.organisationId, org!.id));
 
       // Verify parent links exist (seed creates links for first 3 students)
       expect(Array.isArray(links)).toBe(true);
@@ -217,16 +216,16 @@ describe("End-to-end critical workflows", () => {
         // Check that linked students have parent@eduman.local guardian emails
         // Seed data: Aarav, Diya, Ishaam have parent@eduman.local
         const studentIds = links.slice(0, 3).map((link) => link.studentId);
-        const students = await testDb
+        const studentRows = await testDb
           .select({ id: students.id, guardianEmail: students.guardianEmail })
           .from(students)
           .where(
-            sql`${students.organisationId} = ${org.id}`
+            eq(students.organisationId, org!.id)
           )
           .limit(3);
 
-        expect(students.length).toBeGreaterThanOrEqual(links.length);
-        students.forEach((student) => {
+        expect(studentRows.length).toBeGreaterThanOrEqual(links.length);
+        studentRows.forEach((student) => {
           expect(student.guardianEmail).toContain("@eduman.local");
         });
       } else {

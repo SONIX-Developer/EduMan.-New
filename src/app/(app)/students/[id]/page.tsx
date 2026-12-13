@@ -120,6 +120,8 @@ export default async function StudentDetailPage({
           and(
             eq(attendanceRecords.studentId, student.id),
             eq(attendanceRecords.organisationId, context.organisation.id),
+            // The 30-day window is intentionally computed per request in this server component.
+            // eslint-disable-next-line react-hooks/purity
             gte(attendanceRegisters.date, toDateInput(new Date(Date.now() - 30 * 864e5))),
           ),
         )
