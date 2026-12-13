@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next.js
+.next/
+out/
+next-env.d.ts
+
+# opennext / cloudflare
+.open-next/
+.wrangler/
+.dev.vars
+
+# database / local runtime data
+.data/
+.local-db/
+drizzle/meta/_journal.json.bak
+
+# testing
+coverage/
+
+# env files (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# misc
+.DS_Store
+*.pem
+*.tsbuildinfo
+npm-debug.log*

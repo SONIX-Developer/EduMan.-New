@@ -1,0 +1,115 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { Icon } from "@/components/icons";
+import { TurnstileField } from "@/components/turnstile";
+import { Alert, Field } from "@/components/ui";
+import { authClient } from "@/lib/auth-client";
+
+const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
+function resetTurnstile() {
+  try {
+    (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset();
+  } catch {
+    // Widget is optional in local development.
+  }
+}
+
+export function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const next = searchParams.get("next");
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    const formData = new FormData(event.currentTarget);
+    const token = String(formData.get("turnstileToken") ?? "");
+
+    try {
+      const { error: authError } = await authClient.signIn.email({
+        email: String(formData.get("email") ?? "").trim(),
+        password: String(formData.get("password") ?? ""),
+        rememberMe: true,
+        fetchOptions: token ? { headers: { "x-turnstile-token": token } } : undefined,
+      });
+
+      if (authError) {
+        setError(authError.message ?? "Could not sign in. Check your details and try again.");
+        resetTurnstile();
+        return;
+      }
+
+      const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+      router.replace(safeNext);
+      router.refresh();
+    } catch {
+      setError("Something went wrong. Try again.");
+      resetTurnstile();
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      {searchParams.get("reset") ? (
+        <Alert tone="success" title="Password updated">
+          Sign in with your new password.
+        </Alert>
+      ) : null}
+      {error ? <Alert tone="error">{error}</Alert> : null}
+
+      <Field label="Email address" htmlFor="email" required>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          className="input"
+          placeholder="you@institute.edu"
+        />
+      </Field>
+
+      <Field label="Password" htmlFor="password" required>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          className="input"
+          placeholder="Your password"
+        />
+      </Field>
+
+      <div className="flex items-center justify-between">
+        <Link href="/forgot-password" className="link text-sm">
+          Forgot password?
+        </Link>
+      </div>
+
+      <TurnstileField siteKey={siteKey} />
+
+      <button type="submit" className="btn-primary w-full" disabled={loading}>
+        {loading ? "Signing in…" : "Sign in"}
+        {!loading ? <Icon name="arrow-right" size={18} /> : null}
+      </button>
+
+      <p className="text-center text-sm text-muted">
+        New to EduMan?{" "}
+        <Link href="/signup" className="link">
+          Create an account
+        </Link>
+      </p>
+    </form>
+  );
+}

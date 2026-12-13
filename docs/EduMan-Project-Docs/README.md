@@ -27,6 +27,7 @@ EduMan is a multi-tenant education operations platform for schools, coaching cen
 - docs/07-development-roadmap.md — phases, tests and release gates
 - docs/08-ai-agent-instructions.md — binding engineering rules
 - docs/09-service-architecture-and-operations.md — services, environments, operations and cost controls
+- docs/10-implementation-notes.md — implemented routes, data model, access checks and local setup
 
 ## Agreed technology baseline
 Next.js + React 19 + TypeScript; Cloudflare Workers + OpenNext; Neon PostgreSQL + Hyperdrive; Drizzle ORM and Drizzle Kit; Better Auth; Cloudflare R2; Resend; Cloudflare Turnstile; GitHub.

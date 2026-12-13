@@ -1,0 +1,1 @@
+ALTER TYPE "public"."attendance_status" ADD VALUE 'unmarked' BEFORE 'holiday';

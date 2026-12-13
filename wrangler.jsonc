@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "eduman",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  // Replace the Hyperdrive id with the real one from `wrangler hyperdrive create`.
+  // The binding is optional at build time and required for production database access.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  // Private bucket for attachments. Create it with `wrangler r2 bucket create eduman-private`.
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "eduman-private"
+    }
+  ],
+  "vars": {
+    "BETTER_AUTH_URL": "http://localhost:3000"
+  }
+}
