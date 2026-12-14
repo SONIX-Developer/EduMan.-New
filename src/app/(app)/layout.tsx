@@ -5,6 +5,7 @@ import { SignOutButton } from "@/components/app/sign-out";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/ui";
+import { AiAssistant } from "@/components/app/ai-assistant";
 import { navForRole, primaryForRole } from "@/lib/nav";
 import { ROLE_LABELS } from "@/lib/permissions";
 import { requireContext } from "@/lib/session";
@@ -180,6 +181,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
           ) : null}
         </header>
+        <AiAssistant role={context.role} userName={context.user.name} />
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-10">{children}</main>
 

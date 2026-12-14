@@ -71,6 +71,7 @@ export const verification = pgTable("verification", {
  * ------------------------------------------------------------------------- */
 
 export const roleEnum = pgEnum("role", ["owner", "teacher", "parent"]);
+export const instituteKindEnum = pgEnum("institute_kind", ["tuition", "classes", "academy", "institute", "organization"]);
 export const studentStatusEnum = pgEnum("student_status", ["active", "inactive", "alumni"]);
 export const attendanceStatusEnum = pgEnum("attendance_status", ["present", "absent", "late", "unmarked", "holiday"]);
 export const registerStatusEnum = pgEnum("register_status", ["draft", "finalised"]);
@@ -99,6 +100,7 @@ export const organisations = pgTable(
     phone: text("phone"),
     email: text("email"),
     logoKey: text("logo_key"),
+    kind: instituteKindEnum("kind").notNull().default("institute"),
     attendanceDefault: text("attendance_default").notNull().default("present"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
