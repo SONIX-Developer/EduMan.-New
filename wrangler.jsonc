@@ -17,7 +17,7 @@
 	"hyperdrive": [
 		{
 			"binding": "HYPERDRIVE",
-			"id": "8cc8b89e444d44179b8018d2b3c0de8f",
+			"id": "0d42fdf3752548eabd565cdcce489aa2",
 			// Local development only. Production uses the Hyperdrive config above.
 			"localConnectionString": "postgresql://postgres:postgres@127.0.0.1:5432/eduman"
 		}
