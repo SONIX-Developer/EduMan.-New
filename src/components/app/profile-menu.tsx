@@ -159,7 +159,7 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
           setFeedback(null);
           setOpen(true);
         }}
-        className="group flex items-center gap-2 rounded-full p-0.5 transition hover:bg-surface-2"
+        className="press group flex min-h-11 min-w-11 items-center justify-center rounded-full p-0.5 hover:bg-surface-2"
         aria-label="Open your profile"
         aria-haspopup="dialog"
         title="Your profile"
@@ -181,7 +181,7 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
             role="dialog"
             aria-modal="true"
             aria-label="Your profile"
-            className="glass-strong fixed inset-y-0 right-0 flex w-full max-w-md flex-col rounded-l-3xl border-y-0 border-r-0"
+            className="menu-sheet glass-strong fixed inset-y-0 right-0 flex w-full max-w-md flex-col rounded-l-3xl border-y-0 border-r-0"
           >
             <header className="flex items-center justify-between border-b border-[color:var(--glass-line)] px-5 py-4">
               <div>

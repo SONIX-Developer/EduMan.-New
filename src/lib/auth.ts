@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { cache } from "react";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
@@ -136,11 +137,7 @@ function createAuth() {
 
 type Auth = ReturnType<typeof createAuth>;
 
-const store = globalThis as unknown as { __edumanAuth?: Auth };
-
-export function getAuth(): Auth {
-  if (!store.__edumanAuth) {
-    store.__edumanAuth = createAuth();
-  }
-  return store.__edumanAuth;
-}
+// One auth instance per request. The Drizzle adapter captures the request's
+// database pool, and Cloudflare Workers bind sockets to the request that
+// opened them, so a global instance would reuse another request's sockets.
+export const getAuth = cache((): Auth => createAuth());

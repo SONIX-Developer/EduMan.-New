@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { getSession } from "@/lib/session";
 
 const features = [
   {
@@ -52,9 +51,7 @@ const roles = [
   },
 ];
 
-export default async function LandingPage() {
-  const session = await getSession();
-
+export default function LandingPage() {
   return (
     <div className="min-h-dvh bg-canvas">
       <header className="glass sticky top-0 z-30 rounded-none border-x-0 border-t-0">
@@ -80,20 +77,12 @@ export default async function LandingPage() {
               Roles
             </a>
             <ThemeToggle compact />
-            {session?.user ? (
-              <Link href="/dashboard" className="btn-primary btn-sm sm:px-4 sm:py-2">
-                Open workspace
-              </Link>
-            ) : (
-              <>
-                <Link href="/login" className="btn-ghost btn-sm">
-                  Sign in
-                </Link>
-                <Link href="/signup" className="btn-primary btn-sm sm:px-4 sm:py-2">
-                  Get started
-                </Link>
-              </>
-            )}
+            <Link href="/login" className="btn-ghost btn-sm">
+              Sign in
+            </Link>
+            <Link href="/signup" className="btn-primary btn-sm sm:px-4 sm:py-2">
+              Get started
+            </Link>
           </nav>
         </div>
       </header>
@@ -117,8 +106,8 @@ export default async function LandingPage() {
                 for principals, teachers and parents. Tenant isolation and audit trails are built in.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link href={session?.user ? "/dashboard" : "/signup"} className="btn-primary px-5 py-2.5">
-                  {session?.user ? "Open workspace" : "Create your institute"}
+                <Link href="/signup" className="btn-primary px-5 py-2.5">
+                  Create your institute
                   <Icon name="arrow-right" size={18} />
                 </Link>
                 <Link href="/login" className="btn-secondary px-5 py-2.5">
@@ -247,7 +236,7 @@ export default async function LandingPage() {
               </p>
             </div>
             <Link
-              href={session?.user ? "/dashboard" : "/signup"}
+              href="/signup"
               className="btn bg-white px-5 py-2.5 text-[#154e63] hover:bg-white/90"
             >
               Get started

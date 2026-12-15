@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BrandLogo, BottomNav, DesktopNav } from "@/components/app/nav";
+import { BottomNav, BrandLogo, DesktopNav, MobileMenuButton } from "@/components/app/nav";
 import { ProfileMenu } from "@/components/app/profile-menu";
 import { SignOutButton } from "@/components/app/sign-out";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -95,7 +95,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div className="flex min-h-dvh min-w-0 flex-col">
         <header className="glass sticky top-0 z-30 rounded-none border-x-0 border-t-0">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
-            <div className="lg:hidden">
+            <div className="flex items-center gap-2 lg:hidden">
+              <MobileMenuButton items={items} />
               <BrandLogo compact />
             </div>
 
@@ -123,19 +124,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
 
             <div className="flex items-center gap-1.5">
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-primary-soft text-primary-deep" onClick={() => window.location.href="/dashboard"}>
-                <Icon name="menu" size={19} />
-              </span>
-              <span className="text-xs font-medium text-ink">Menu</span>
+              <Link
+                href="/circulars"
+                className="btn-ghost h-11 w-11 justify-center rounded-full p-0"
+                              aria-label="Circulars and announcements"
+                title="Circulars"
+              >
+                <Icon name="bell" size={19} />
+              </Link>
             </div>
-            <Link
-              href="/circulars"
-              className="btn-ghost min-h-9 rounded-full px-2"
-              aria-label="Circulars and announcements"
-              title="Circulars"
-            >
-              <Icon name="bell" size={19} />
-            </Link>
             <ProfileMenu
               user={context.user}
               roleLabel={ROLE_LABELS[context.role]}
@@ -207,7 +204,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 sm:px-6 lg:pb-10">{children}</main>
 
-        <BottomNav items={primary} allItems={items} />
+        <BottomNav items={primary} />
       </div>
     </div>
   );

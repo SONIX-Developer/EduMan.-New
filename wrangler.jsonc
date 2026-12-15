@@ -6,6 +6,10 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
+	// Run the Worker near the database so every query has a short round trip.
+	"placement": {
+		"mode": "smart"
+	},
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"

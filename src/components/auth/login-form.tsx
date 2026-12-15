@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 import { TurnstileField } from "@/components/turnstile";
 import { Alert, Field } from "@/components/ui";
@@ -23,7 +23,12 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Keep the button inert until React is ready. A native submit before
+  // hydration would put the password in the URL.
+  const [ready, setReady] = useState(false);
   const next = searchParams.get("next");
+
+  useEffect(() => setReady(true), []);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -99,7 +104,7 @@ export function LoginForm() {
 
       <TurnstileField siteKey={siteKey} />
 
-      <button type="submit" className="btn-primary w-full" disabled={loading}>
+      <button type="submit" className="btn-primary w-full" disabled={loading || !ready}>
         {loading ? "Signing in…" : "Sign in"}
         {!loading ? <Icon name="arrow-right" size={18} /> : null}
       </button>

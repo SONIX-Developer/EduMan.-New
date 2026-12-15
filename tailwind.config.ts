@@ -30,9 +30,27 @@ const config: Config = {
         success: token("--color-success") as unknown as string,
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
-        display: ["var(--font-calistoga)", "Georgia", "serif"],
-        mono: ["var(--font-space-mono)", "ui-monospace", "monospace"],
+        // Platform system fonts: no download, no reflow, optical sizing built in.
+        sans: [
+          "system-ui",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Roboto",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif",
+        ],
+        display: [
+          "ui-rounded",
+          "system-ui",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Roboto",
+          "sans-serif",
+        ],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
       borderRadius: {
         sm: "0.5rem",

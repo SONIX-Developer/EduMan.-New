@@ -32,10 +32,18 @@ const previewActionOrigins = process.env.SERVER_ACTION_ORIGINS?.split(",")
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The workspace preview runs the dev server behind a proxy host. Allow that
+  // host so client scripts and hot reload work in the preview panel.
+  allowedDevOrigins: ["*.freebuff.site", "*.agent37.app", "localhost", "127.0.0.1"],
   serverExternalPackages: ["pg", "pg-cloudflare"],
-  ...(previewActionOrigins?.length
-    ? { experimental: { serverActions: { allowedOrigins: previewActionOrigins } } }
-    : {}),
+  experimental: {
+    // Keep recently visited pages in the client router cache so back and
+    // repeat navigation feel instant.
+    staleTimes: { dynamic: 30, static: 180 },
+    ...(previewActionOrigins?.length
+      ? { serverActions: { allowedOrigins: previewActionOrigins } }
+      : {}),
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

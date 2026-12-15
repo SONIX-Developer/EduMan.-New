@@ -35,15 +35,19 @@ function workerConnection(): { connectionString: string } | null {
   }
 }
 
-// React cache() keeps one client per request for server components. Each query
-// opens a fresh connection (maxUses: 1) because Cloudflare Workers bind sockets
-// to the request that opened them. Hyperdrive does the real pooling.
+// React cache() keeps one pool per request for server components. Cloudflare
+// Workers bind sockets to the request that opened them, so the pool must never
+// be shared across requests. Hyperdrive does the real cross-request pooling.
+// Within one request the pool reuses connections: the dashboard runs many
+// queries in parallel and each fresh connection costs a full handshake.
 export const getDb = cache((): Db => {
   const worker = workerConnection();
   if (worker) {
     const pool = new Pool({
       connectionString: worker.connectionString,
-      maxUses: 1,
+      max: 3,
+      maxUses: 50,
+      idleTimeoutMillis: 2_000,
       connectionTimeoutMillis: 10_000,
     });
     pool.on("error", (error) => {
