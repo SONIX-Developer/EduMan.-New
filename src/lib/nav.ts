@@ -3,7 +3,9 @@ import type { Role } from "./permissions";
 
 export type NavItem = { href: string; label: string; icon: IconName };
 
-const dashboard: NavItem = { href: "/dashboard", label: "Dashboard", icon: "dashboard" };
+const dashboard: NavItem = { href: "/dashboard", label: "Overview", icon: "dashboard" };
+const lectures: NavItem = { href: "/timetable", label: "Lectures", icon: "calendar" };
+const work: NavItem = { href: "/homework", label: "Work", icon: "book" };
 const institute: NavItem = { href: "/institute", label: "Institute", icon: "building" };
 const students: NavItem = { href: "/students", label: "Students", icon: "users" };
 const staff: NavItem = { href: "/staff", label: "Staff", icon: "user" };
@@ -54,9 +56,9 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
 };
 
 export const PRIMARY_BY_ROLE: Record<Role, NavItem[]> = {
-  owner: [dashboard, students, attendance, fees, institute],
-  teacher: [dashboard, attendance, homework, queries],
-  parent: [dashboard, attendance, homework, fees],
+  owner: [dashboard, institute, staff, fees],
+  teacher: [dashboard, lectures, attendance, work, fees],
+  parent: [dashboard, attendance, timetable, homework],
 };
 
 export function navForRole(role: Role): NavItem[] {

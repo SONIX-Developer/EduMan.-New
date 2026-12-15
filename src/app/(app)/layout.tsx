@@ -116,29 +116,36 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               </form>
             </div>
 
-            <div className="ml-auto flex items-center gap-1.5">
-              <span className="hidden rounded-full border border-[color:var(--glass-line)] bg-surface-2 px-3 py-1 text-xs font-semibold text-muted md:inline">
+            <div className="hidden sm:block">
+              <span className="rounded-full border border-[color:var(--glass-line)] bg-surface-2 px-3 py-1 text-xs font-semibold text-muted">
                 {activeSession}–{String(activeSession + 1).slice(2)}
               </span>
-              <Link
-                href="/circulars"
-                className="btn-ghost min-h-9 rounded-full px-2"
-                aria-label="Circulars and announcements"
-                title="Circulars"
-              >
-                <Icon name="bell" size={19} />
-              </Link>
-              <ProfileMenu
-                user={context.user}
-                roleLabel={ROLE_LABELS[context.role]}
-                organisation={{
-                  name: context.organisation.name,
-                  code: context.organisation.code,
-                  logoKey: context.organisation.logoKey,
-                }}
-                isOwner={context.role === "owner"}
-              />
             </div>
+
+            <div className="flex items-center gap-1.5">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-primary-soft text-primary-deep" onClick={() => window.location.href="/dashboard"}>
+                <Icon name="menu" size={19} />
+              </span>
+              <span className="text-xs font-medium text-ink">Menu</span>
+            </div>
+            <Link
+              href="/circulars"
+              className="btn-ghost min-h-9 rounded-full px-2"
+              aria-label="Circulars and announcements"
+              title="Circulars"
+            >
+              <Icon name="bell" size={19} />
+            </Link>
+            <ProfileMenu
+              user={context.user}
+              roleLabel={ROLE_LABELS[context.role]}
+              organisation={{
+                name: context.organisation.name,
+                code: context.organisation.code,
+                logoKey: context.organisation.logoKey,
+              }}
+              isOwner={context.role === "owner"}
+            />
           </div>
 
           <div className="flex items-center justify-between gap-3 border-t border-[color:var(--glass-line)] px-4 py-2 sm:px-6 lg:hidden">

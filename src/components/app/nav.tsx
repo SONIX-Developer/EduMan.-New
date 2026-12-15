@@ -47,9 +47,9 @@ export function BottomNav({ items, allItems }: { items: NavItem[]; allItems?: Na
   return (
     <nav
       aria-label="Primary navigation"
-      className="glass fixed inset-x-0 bottom-0 z-40 rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="glass fixed bottom-4 left-1/2 -translate-x-1/2 rounded-xl bg-white/80 backdrop-blur sm:max-w-md w-full z-40"
     >
-      <div className="mx-auto flex max-w-xl items-stretch">
+      <div className="mx-auto flex max-w-full items-stretch">
         {items.map((item) => {
           const active = isActive(pathname, item.href);
           return (
@@ -57,12 +57,12 @@ export function BottomNav({ items, allItems }: { items: NavItem[]; allItems?: Na
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-medium transition-colors sm:text-[11px] ${
+              className={`relative flex flex-col items-center justify-center gap-1 px-2 py-2 text-sm font-medium transition-colors rounded-xl ${
                 active ? "text-primary" : "text-muted"
               }`}
             >
               {active ? (
-                <span className="absolute top-0 h-0.5 w-8 rounded-full bg-primary" />
+                <span className="absolute top-1/2 -translate-y-1/2 h-1 w-4 rounded-full bg-primary" />
               ) : null}
               <span
                 className={`grid h-7 w-9 place-items-center rounded-full transition-colors ${
@@ -81,7 +81,7 @@ export function BottomNav({ items, allItems }: { items: NavItem[]; allItems?: Na
   );
 }
 
-function MobileMenu({ items }: { items: NavItem[] }) {
+export function MobileMenuButton({ items }: { items: NavItem[] }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -148,6 +148,10 @@ function MobileMenu({ items }: { items: NavItem[] }) {
       </dialog>
     </>
   );
+}
+
+function MobileMenu({ items }: { items: NavItem[] }) {
+  return <MobileMenuButton items={items} />;
 }
 
 export function BrandLogo({ compact = false }: { compact?: boolean }) {
