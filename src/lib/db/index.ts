@@ -1,6 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { cache } from "react";
 import * as schema from "./schema";
 
 export type Db = NodePgDatabase<typeof schema>;
@@ -12,18 +13,8 @@ type GlobalStore = {
 
 const store = globalThis as unknown as GlobalStore;
 
-function resolveConnectionString(): string {
-  let url = process.env.DATABASE_URL;
-
-  try {
-    const context = getCloudflareContext();
-    const binding = (context.env as { HYPERDRIVE?: { connectionString?: string } } | undefined)
-      ?.HYPERDRIVE;
-    if (binding?.connectionString) url = binding.connectionString;
-  } catch {
-    // Local development has no Cloudflare context. DATABASE_URL is used instead.
-  }
-
+function resolveConnectionString(bindingValue: string | undefined): string {
+  const url = bindingValue ?? process.env.DATABASE_URL;
   if (!url) {
     throw new Error(
       "Database is not configured. Set DATABASE_URL or bind Cloudflare Hyperdrive (HYPERDRIVE).",
@@ -32,10 +23,39 @@ function resolveConnectionString(): string {
   return url;
 }
 
-export function getDb(): Db {
+function workerConnection(): { connectionString: string } | null {
+  try {
+    const context = getCloudflareContext();
+    const binding = (context.env as { HYPERDRIVE?: { connectionString?: string } } | undefined)
+      ?.HYPERDRIVE;
+    return { connectionString: resolveConnectionString(binding?.connectionString) };
+  } catch {
+    // Local Node.js development has no Cloudflare context.
+    return null;
+  }
+}
+
+// React cache() keeps one client per request for server components. Each query
+// opens a fresh connection (maxUses: 1) because Cloudflare Workers bind sockets
+// to the request that opened them. Hyperdrive does the real pooling.
+export const getDb = cache((): Db => {
+  const worker = workerConnection();
+  if (worker) {
+    const pool = new Pool({
+      connectionString: worker.connectionString,
+      maxUses: 1,
+      connectionTimeoutMillis: 10_000,
+    });
+    pool.on("error", (error) => {
+      console.error("Unexpected PostgreSQL pool error", error.message);
+    });
+    return drizzle({ client: pool, schema });
+  }
+
+  // Node.js (local preview, scripts and tests) can reuse one pool.
   if (!store.__edumanDb) {
     const pool = new Pool({
-      connectionString: resolveConnectionString(),
+      connectionString: resolveConnectionString(undefined),
       max: 5,
       idleTimeoutMillis: 20_000,
       connectionTimeoutMillis: 10_000,
@@ -44,14 +64,14 @@ export function getDb(): Db {
       console.error("Unexpected PostgreSQL pool error", error.message);
     });
     store.__edumanPool = pool;
-    store.__edumanDb = drizzle(pool, { schema });
+    store.__edumanDb = drizzle({ client: pool, schema });
   }
   return store.__edumanDb;
-}
+});
 
 export function createDb(connectionString: string): { db: Db; pool: Pool } {
   const pool = new Pool({ connectionString, max: 5 });
-  return { db: drizzle(pool, { schema }), pool };
+  return { db: drizzle({ client: pool, schema }), pool };
 }
 
 export { schema };
