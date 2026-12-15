@@ -26,9 +26,16 @@ const securityHeaders = [
   },
 ];
 
+const previewActionOrigins = process.env.SERVER_ACTION_ORIGINS?.split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["pg", "pg-cloudflare"],
+  ...(previewActionOrigins?.length
+    ? { experimental: { serverActions: { allowedOrigins: previewActionOrigins } } }
+    : {}),
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

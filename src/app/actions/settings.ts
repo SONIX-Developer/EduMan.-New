@@ -24,7 +24,9 @@ const orgSchema = z.object({
 
 export async function updateOrganisation(formData: FormData) {
   const context = await requireContext();
-  if (context.role !== "owner") back("/settings", "error", "Only an Owner / Principal can change institute settings.");
+  const requested = String(formData.get("returnTo") ?? "/settings");
+  const target = requested === "/institute" ? "/institute" : "/settings";
+  if (context.role !== "owner") back(target, "error", "Only an Owner / Principal can change institute settings.");
 
   const parsed = orgSchema.safeParse({
     name: formData.get("name"),
@@ -33,7 +35,7 @@ export async function updateOrganisation(formData: FormData) {
     email: formData.get("email") ?? "",
     attendanceDefault: formData.get("attendanceDefault") ?? "present",
   });
-  if (!parsed.success) back("/settings", "error", parsed.error.issues[0]?.message ?? "Check the form.");
+  if (!parsed.success) back(target, "error", parsed.error.issues[0]?.message ?? "Check the form.");
 
   let logoKey = context.organisation.logoKey;
   const logo = formData.get("logo");
@@ -43,7 +45,7 @@ export async function updateOrganisation(formData: FormData) {
       file: logo,
       membershipId: context.membership.id,
     });
-    if (!result.ok) back("/settings", "error", result.error);
+    if (!result.ok) back(target, "error", result.error);
     logoKey = result.attachment.id;
   }
 
@@ -70,7 +72,9 @@ export async function updateOrganisation(formData: FormData) {
     summary: "Institute profile updated.",
   });
 
+  revalidatePath("/");
   revalidatePath("/settings");
+  revalidatePath("/institute");
   revalidatePath("/dashboard");
-  redirect("/settings?ok=Institute%20settings%20saved.");
+  redirect(`${target}?ok=Institute%20settings%20saved.`);
 }

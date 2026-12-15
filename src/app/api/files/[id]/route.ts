@@ -1,6 +1,6 @@
 import { getAppContext } from "@/lib/session";
 import { getDb } from "@/lib/db";
-import { attachments, circulars, classwork } from "@/lib/db/schema";
+import { attachments, circulars, classwork, user } from "@/lib/db/schema";
 import { readAttachment } from "@/lib/storage";
 import { and, eq } from "drizzle-orm";
 
@@ -80,6 +80,15 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   }
 
   if (!allowed && context.organisation.logoKey === attachment.id) allowed = true;
+
+  if (!allowed) {
+    const [avatarOwner] = await db
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.image, attachment.id))
+      .limit(1);
+    if (avatarOwner) allowed = true;
+  }
 
   if (!allowed) return new Response("Not allowed.", { status: 403 });
 

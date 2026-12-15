@@ -78,7 +78,9 @@ function createAuth() {
     session: {
       expiresIn: 60 * 60 * 24 * 7,
       updateAge: 60 * 60 * 24,
-      cookieCache: { enabled: true, maxAge: 5 * 60 },
+      // Read the user row on every request so profile edits (name, photo)
+      // appear immediately and sessions stay verified server-side.
+      cookieCache: { enabled: false },
     },
     user: {
       changeEmail: { enabled: false },

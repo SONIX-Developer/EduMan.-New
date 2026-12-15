@@ -35,14 +35,15 @@ const config: Config = {
         mono: ["var(--font-space-mono)", "ui-monospace", "monospace"],
       },
       borderRadius: {
-        sm: "0.375rem",
-        DEFAULT: "0.625rem",
+        sm: "0.5rem",
+        DEFAULT: "0.75rem",
         lg: "0.875rem",
-        xl: "1.125rem",
+        xl: "1rem",
+        "2xl": "1.125rem",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04)",
-        pop: "0 12px 32px rgba(15, 23, 42, 0.14)",
+        card: "var(--glass-shadow)",
+        pop: "var(--pop-shadow)",
       },
       keyframes: {
         "fade-in": { from: { opacity: "0", transform: "translateY(4px)" }, to: { opacity: "1", transform: "none" } },

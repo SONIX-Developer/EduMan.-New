@@ -15,7 +15,7 @@ function isActive(pathname: string, href: string): boolean {
 export function DesktopNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Main navigation" className="space-y-0.5">
+    <nav aria-label="Main navigation" className="space-y-1">
       {items.map((item) => {
         const active = isActive(pathname, item.href);
         return (
@@ -23,12 +23,15 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-3 rounded px-3 py-2 text-sm font-medium transition-colors ${
+            className={`group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-150 ${
               active
-                ? "bg-primary-soft text-primary-deep"
+                ? "bg-primary-soft/90 text-primary-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]"
                 : "text-muted hover:bg-surface-2 hover:text-ink"
             }`}
           >
+            {active ? (
+              <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+            ) : null}
             <Icon name={item.icon} size={18} />
             {item.label}
           </Link>
@@ -38,14 +41,15 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
   );
 }
 
-export function BottomNav({ items }: { items: NavItem[] }) {
+export function BottomNav({ items, allItems }: { items: NavItem[]; allItems?: NavItem[] }) {
   const pathname = usePathname();
+  const menuItems = allItems ?? items;
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur lg:hidden"
+      className="glass fixed inset-x-0 bottom-0 z-40 rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <div className="mx-auto grid max-w-lg grid-cols-5">
+      <div className="mx-auto flex max-w-xl items-stretch">
         {items.map((item) => {
           const active = isActive(pathname, item.href);
           return (
@@ -53,16 +57,25 @@ export function BottomNav({ items }: { items: NavItem[] }) {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium ${
+              className={`relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-medium transition-colors sm:text-[11px] ${
                 active ? "text-primary" : "text-muted"
               }`}
             >
-              <Icon name={item.icon} size={20} />
-              <span className="truncate">{item.label}</span>
+              {active ? (
+                <span className="absolute top-0 h-0.5 w-8 rounded-full bg-primary" />
+              ) : null}
+              <span
+                className={`grid h-7 w-9 place-items-center rounded-full transition-colors ${
+                  active ? "bg-primary-soft" : ""
+                }`}
+              >
+                <Icon name={item.icon} size={19} />
+              </span>
+              <span className="w-full truncate text-center">{item.label}</span>
             </Link>
           );
         })}
-        <MobileMenu items={items} />
+        <MobileMenu items={menuItems} />
       </div>
     </nav>
   );
@@ -85,10 +98,12 @@ function MobileMenu({ items }: { items: NavItem[] }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium text-muted"
+        className="relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-medium text-muted sm:text-[11px]"
         aria-label="Open menu"
       >
-        <Icon name="menu" size={20} />
+        <span className="grid h-7 w-9 place-items-center">
+          <Icon name="menu" size={19} />
+        </span>
         <span>Menu</span>
       </button>
 
@@ -98,10 +113,10 @@ function MobileMenu({ items }: { items: NavItem[] }) {
         onClick={(event) => {
           if (event.target === dialogRef.current) setOpen(false);
         }}
-        className="m-0 mt-auto w-full max-w-none rounded-t-xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40 sm:mx-auto sm:mb-6 sm:max-w-md sm:rounded-xl"
+        className="glass-strong m-0 mt-auto w-full max-w-none rounded-t-3xl p-0 text-ink backdrop:bg-[#08161c]/50 backdrop:backdrop-blur-sm sm:mx-auto sm:mb-6 sm:max-w-md sm:rounded-3xl"
       >
-        <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <span className="text-sm font-semibold">All modules</span>
+        <div className="flex items-center justify-between border-b border-[color:var(--glass-line)] px-5 py-3.5">
+          <span className="font-display text-lg">All modules</span>
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -111,7 +126,7 @@ function MobileMenu({ items }: { items: NavItem[] }) {
             <Icon name="close" size={18} />
           </button>
         </div>
-        <div className="grid max-h-[65dvh] grid-cols-2 gap-1 overflow-y-auto p-3">
+        <div className="grid max-h-[65dvh] grid-cols-2 gap-1.5 overflow-y-auto p-3">
           {items.map((item) => {
             const active = isActive(pathname, item.href);
             return (
@@ -120,7 +135,7 @@ function MobileMenu({ items }: { items: NavItem[] }) {
                 href={item.href}
                 onClick={() => setOpen(false)}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-2.5 rounded px-3 py-3 text-sm font-medium ${
+                className={`flex items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium ${
                   active ? "bg-primary-soft text-primary-deep" : "text-muted hover:bg-surface-2"
                 }`}
               >

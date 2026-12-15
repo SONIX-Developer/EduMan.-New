@@ -63,9 +63,9 @@ function QuickAction({ href, icon, label }: { href: string; icon: IconName; labe
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 rounded border border-line bg-surface px-3 py-2.5 text-sm font-medium text-ink transition-colors hover:border-primary/40 hover:bg-surface-2"
+      className="flex items-center gap-3 rounded-xl border border-[color:var(--glass-line)] bg-surface-2/50 px-3 py-2.5 text-sm font-medium text-ink transition-colors hover:border-primary/40 hover:bg-surface-2"
     >
-      <span className="grid h-8 w-8 place-items-center rounded bg-primary-soft text-primary-deep">
+      <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-primary-deep">
         <Icon name={icon} size={17} />
       </span>
       {label}

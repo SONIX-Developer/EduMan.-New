@@ -19,7 +19,7 @@ import {
 export const ORG_COOKIE = "eduman_org";
 export const CHILD_COOKIE = "eduman_child";
 
-export type AuthUser = { id: string; name: string; email: string };
+export type AuthUser = { id: string; name: string; email: string; image: string | null };
 
 export type AppMembership = { membership: Membership; organisation: Organisation };
 
@@ -110,7 +110,12 @@ export const getAppContext = cache(async (): Promise<AppContext | null> => {
   }
 
   return {
-    user: { id: session.user.id, name: session.user.name, email: session.user.email },
+    user: {
+      id: session.user.id,
+      name: session.user.name,
+      email: session.user.email,
+      image: session.user.image ?? null,
+    },
     memberships: rows,
     membership,
     organisation,

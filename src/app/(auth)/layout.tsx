@@ -12,7 +12,9 @@ const points = [
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_0.9fr]">
-      <aside className="hidden flex-col justify-between bg-primary p-10 text-white lg:flex">
+      <aside className="brand-panel relative hidden flex-col justify-between overflow-hidden p-10 lg:flex">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-emerald-300/15 blur-3xl" />
         <Link href="/" className="flex items-center gap-3">
           <span className="grid h-11 w-11 place-items-center rounded-lg bg-white/10">
             <Image
@@ -45,8 +47,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </p>
       </aside>
 
-      <main className="flex flex-col bg-canvas">
-        <div className="flex items-center justify-between border-b border-line px-5 py-4 lg:hidden">
+      <main className="flex flex-col">
+        <div className="glass flex items-center justify-between rounded-none border-x-0 border-t-0 px-5 py-4 lg:hidden">
           <Link href="/" className="flex items-center gap-2">
             <Image src="/images/eduman-logo-symbol.png" alt="" width={30} height={30} className="h-8 w-8" />
             <span className="font-display text-2xl text-ink">EduMan.</span>

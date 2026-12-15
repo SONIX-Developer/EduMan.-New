@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
 
-export function SignOutButton() {
+export function SignOutButton({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -19,12 +19,27 @@ export function SignOutButton() {
     }
   }
 
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={signOut}
+        disabled={loading}
+        className="btn-ghost min-h-9 px-2"
+        aria-label={loading ? "Signing out" : "Sign out"}
+        title="Sign out"
+      >
+        <Icon name="logout" size={18} />
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
       onClick={signOut}
       disabled={loading}
-      className="btn-ghost min-h-9 w-full justify-start px-3 text-sm"
+      className="btn-secondary w-full justify-start px-3 text-sm"
     >
       <Icon name="logout" size={18} />
       {loading ? "Signing out…" : "Sign out"}

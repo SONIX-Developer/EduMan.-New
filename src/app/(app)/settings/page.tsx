@@ -56,7 +56,7 @@ export default async function SettingsPage({
           {context.role === "owner" ? (
             <Card>
               <CardHeader title="Institute profile" description="Shown on receipts and printed results." icon="building" />
-              <form action={updateOrganisation} className="space-y-3 p-4" encType="multipart/form-data">
+              <form action={updateOrganisation} className="space-y-3 p-4">
                 <Field label="Institute name" htmlFor="org-name" required>
                   <input id="org-name" name="name" required maxLength={120} defaultValue={context.organisation.name} className="input" />
                 </Field>
@@ -77,8 +77,8 @@ export default async function SettingsPage({
                     <option value="unmarked">Leave everyone unmarked</option>
                   </select>
                 </Field>
-                <Field label="Logo" htmlFor="org-logo" hint="PNG, JPEG or WebP. Max 5 MB.">
-                  <input id="org-logo" name="logo" type="file" accept=".png,.jpg,.jpeg,.webp" className="input py-1.5" />
+                <Field label="Logo" htmlFor="org-logo" hint="PNG, JPEG or WebP. Max 5 MB. You can also change the logo from the profile icon.">
+                  <input id="org-logo" name="logo" type="file" accept=".png,.jpg,.jpeg,.webp" className="input py-1.5 file:mr-2 file:rounded-lg file:border-0 file:bg-primary-soft file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-primary-deep" />
                 </Field>
                 {context.organisation.logoKey ? (
                   <div className="flex items-center gap-3 rounded border border-line p-3">
@@ -196,6 +196,9 @@ export default async function SettingsPage({
                 </Link>
                 <Link href="/staff" className="btn-secondary w-full justify-between">
                   Manage staff & permissions <Icon name="arrow-right" size={16} />
+                </Link>
+                <Link href="/institute" className="btn-secondary w-full justify-between">
+                  Open the Institute section <Icon name="arrow-right" size={16} />
                 </Link>
               </div>
             </Card>

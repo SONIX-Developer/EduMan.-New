@@ -51,10 +51,14 @@ const ORG_ID = id("org");
 const SESSION_ID = id("session");
 const OWNER_USER = id("user-owner");
 const TEACHER_USER = id("user-teacher");
+const STAFF2_USER = id("user-staff2");
 const PARENT_USER = id("user-parent");
+const PARENT2_USER = id("user-parent2");
 const OWNER_MEMBERSHIP = id("member-owner");
 const TEACHER_MEMBERSHIP = id("member-teacher");
+const STAFF2_MEMBERSHIP = id("member-staff2");
 const PARENT_MEMBERSHIP = id("member-parent");
+const PARENT2_MEMBERSHIP = id("member-parent2");
 
 const STUDENTS = [
   { key: "aarav", first: "Aarav", last: "Sharma", dob: "2013-04-12", batch: "8a", roll: "01" },
@@ -84,11 +88,13 @@ async function main() {
     await tx.insert(user).values([
       { id: OWNER_USER, name: "Priya Menon", email: "owner@eduman.local", emailVerified: true },
       { id: TEACHER_USER, name: "Rahul Iyer", email: "teacher@eduman.local", emailVerified: true },
+      { id: STAFF2_USER, name: "Anita Desai", email: "staff@eduman.local", emailVerified: true },
       { id: PARENT_USER, name: "Sunita Sharma", email: "parent@eduman.local", emailVerified: true },
+      { id: PARENT2_USER, name: "Rajesh Patel", email: "parent2@eduman.local", emailVerified: true },
     ]);
 
     await tx.insert(account).values(
-      [OWNER_USER, TEACHER_USER, PARENT_USER].map((userId) => ({
+      [OWNER_USER, TEACHER_USER, STAFF2_USER, PARENT_USER, PARENT2_USER].map((userId) => ({
         id: id(`account-${userId}`),
         accountId: userId,
         providerId: "credential",
@@ -120,7 +126,14 @@ async function main() {
         canManageAdmissions: true,
         canRecordFees: true,
       },
+      {
+        id: STAFF2_MEMBERSHIP,
+        organisationId: ORG_ID,
+        userId: STAFF2_USER,
+        role: "teacher",
+      },
       { id: PARENT_MEMBERSHIP, organisationId: ORG_ID, userId: PARENT_USER, role: "parent" },
+      { id: PARENT2_MEMBERSHIP, organisationId: ORG_ID, userId: PARENT2_USER, role: "parent" },
     ]);
 
     await tx.insert(academicSessions).values({
@@ -156,6 +169,9 @@ async function main() {
       { id: id("assign-1"), organisationId: ORG_ID, membershipId: TEACHER_MEMBERSHIP, batchId: id("batch-8a"), subjectId: id("subject-maths") },
       { id: id("assign-2"), organisationId: ORG_ID, membershipId: TEACHER_MEMBERSHIP, batchId: id("batch-8a"), subjectId: id("subject-science") },
       { id: id("assign-3"), organisationId: ORG_ID, membershipId: TEACHER_MEMBERSHIP, batchId: id("batch-8b"), subjectId: id("subject-maths") },
+      { id: id("assign-4"), organisationId: ORG_ID, membershipId: TEACHER_MEMBERSHIP, batchId: id("batch-9a"), subjectId: id("subject-maths") },
+      { id: id("assign-5"), organisationId: ORG_ID, membershipId: STAFF2_MEMBERSHIP, batchId: id("batch-8b"), subjectId: id("subject-english") },
+      { id: id("assign-6"), organisationId: ORG_ID, membershipId: STAFF2_MEMBERSHIP, batchId: id("batch-9a"), subjectId: id("subject-maths") },
     ]);
 
     const studentRows = STUDENTS.map((student, index) => ({
@@ -170,7 +186,7 @@ async function main() {
       gender: index % 2 === 0 ? "male" : "female",
       address: "Bengaluru",
       guardianPhone: index === 0 ? "+91 98450 11111" : `+91 98450 2${String(index).padStart(4, "0")}`,
-      guardianEmail: index < 3 ? "parent@eduman.local" : `guardian${index}@example.test`,
+      guardianEmail: index < 3 ? "parent@eduman.local" : "parent2@eduman.local",
       status: "active" as const,
     }));
     await tx.insert(students).values(studentRows);
@@ -187,8 +203,8 @@ async function main() {
       })),
     );
 
-    await tx.insert(parentStudentLinks).values(
-      STUDENTS.slice(0, 3).map((student) => ({
+    await tx.insert(parentStudentLinks).values([
+      ...STUDENTS.slice(0, 3).map((student) => ({
         id: id(`link-${student.key}`),
         organisationId: ORG_ID,
         parentMembershipId: PARENT_MEMBERSHIP,
@@ -197,7 +213,16 @@ async function main() {
         verifiedByMembershipId: OWNER_MEMBERSHIP,
         verifiedAt: now,
       })),
-    );
+      ...STUDENTS.slice(3).map((student) => ({
+        id: id(`link2-${student.key}`),
+        organisationId: ORG_ID,
+        parentMembershipId: PARENT2_MEMBERSHIP,
+        studentId: id(`student-${student.key}`),
+        status: "active",
+        verifiedByMembershipId: OWNER_MEMBERSHIP,
+        verifiedAt: now,
+      })),
+    ]);
 
     const structureId = id("fee-term1");
     await tx.insert(feeStructures).values({
@@ -459,8 +484,10 @@ async function main() {
   console.log("[seed] Demo institute ready.");
   console.log("[seed] Sign in with:");
   console.log("       owner@eduman.local   / EdumanDemo123  (Owner / Principal)");
-  console.log("       teacher@eduman.local / EdumanDemo123  (Teacher)");
+  console.log("       teacher@eduman.local / EdumanDemo123  (Teacher / Staff)");
+  console.log("       staff@eduman.local   / EdumanDemo123  (Teacher / Staff)");
   console.log("       parent@eduman.local  / EdumanDemo123  (Parent)");
+  console.log("       parent2@eduman.local / EdumanDemo123  (Parent)");
 }
 
 main()

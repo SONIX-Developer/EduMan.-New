@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
@@ -15,12 +16,10 @@ export function PageHeader({
 }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        {eyebrow ? (
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">{eyebrow}</p>
-        ) : null}
-        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[28px]">{title}</h1>
-        {description ? <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p> : null}
+      <div className="min-w-0">
+        {eyebrow ? <p className="mb-1 text-xs font-semibold text-primary">{eyebrow}</p> : null}
+        <h1 className="font-display text-[1.7rem] leading-tight text-ink sm:text-[2rem]">{title}</h1>
+        {description ? <p className="mt-1.5 max-w-2xl text-sm text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -51,14 +50,14 @@ export function CardHeader({
   icon?: IconName;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
-      <div className="flex items-start gap-3">
+    <div className="flex items-start justify-between gap-3 border-b border-[color:var(--glass-line)] px-4 py-3.5 sm:px-5">
+      <div className="flex min-w-0 items-start gap-3">
         {icon ? (
-          <span className="mt-0.5 grid h-9 w-9 place-items-center rounded bg-primary-soft text-primary-deep">
+          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-deep">
             <Icon name={icon} size={18} />
           </span>
         ) : null}
-        <div>
+        <div className="min-w-0">
           <h2 className="text-sm font-semibold text-ink">{title}</h2>
           {description ? <p className="mt-0.5 text-xs text-muted">{description}</p> : null}
         </div>
@@ -90,13 +89,13 @@ export function StatCard({
   return (
     <div className="card card-pad">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-ink">{value}</p>
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-muted">{label}</p>
+          <p className="mt-2 truncate text-2xl font-bold tracking-tight text-ink">{value}</p>
           {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
         </div>
         {icon ? (
-          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded ${tones[tone]}`}>
+          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tones[tone]}`}>
             <Icon name={icon} size={20} />
           </span>
         ) : null}
@@ -118,7 +117,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <span className="grid h-12 w-12 place-items-center rounded-full bg-surface-2 text-muted">
+      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-surface-2 text-muted">
         <Icon name={icon} />
       </span>
       <h3 className="mt-3 text-sm font-semibold text-ink">{title}</h3>
@@ -150,7 +149,7 @@ export function Alert({
     warning: "alert",
   };
   return (
-    <div role="status" className={`flex gap-2.5 rounded border p-3 text-sm ${styles[tone]}`}>
+    <div role="status" className={`flex gap-2.5 rounded-xl border p-3 text-sm backdrop-blur ${styles[tone]}`}>
       <Icon name={icons[tone]} size={18} className="mt-0.5 shrink-0" />
       <div>
         {title ? <p className="font-semibold">{title}</p> : null}
@@ -208,19 +207,38 @@ export function Field({
 export function Avatar({
   first,
   last,
+  src,
   size = "md",
 }: {
   first: string;
   last?: string | null;
-  size?: "sm" | "md" | "lg";
+  src?: string | null;
+  size?: "sm" | "md" | "lg" | "xl";
 }) {
-  const classes = { sm: "h-8 w-8 text-xs", md: "h-10 w-10 text-sm", lg: "h-14 w-14 text-lg" };
+  const classes = {
+    sm: "h-8 w-8 text-xs",
+    md: "h-10 w-10 text-sm",
+    lg: "h-14 w-14 text-lg",
+    xl: "h-20 w-20 text-2xl",
+  };
+  const pixels = { sm: 32, md: 40, lg: 56, xl: 80 };
   return (
     <span
-      className={`grid shrink-0 place-items-center rounded-full bg-primary-soft font-semibold text-primary-deep ${classes[size]}`}
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-primary-soft font-semibold text-primary-deep ring-1 ring-white/60 dark:ring-white/10 ${classes[size]}`}
       aria-hidden="true"
     >
-      {`${first.charAt(0)}${last?.charAt(0) ?? ""}`.toUpperCase()}
+      {src ? (
+        <Image
+          src={src}
+          alt=""
+          width={pixels[size]}
+          height={pixels[size]}
+          className="h-full w-full object-cover"
+          unoptimized
+        />
+      ) : (
+        `${first.charAt(0)}${last?.charAt(0) ?? ""}`.toUpperCase()
+      )}
     </span>
   );
 }

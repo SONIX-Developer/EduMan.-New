@@ -50,7 +50,9 @@ The development auth base URL is inferred from the request, so preview hostnames
 | --- | --- | --- |
 | Owner / Principal | `owner@eduman.local` | `EdumanDemo123` |
 | Teacher | `teacher@eduman.local` | `EdumanDemo123` |
+| Staff (second teacher) | `staff@eduman.local` | `EdumanDemo123` |
 | Parent | `parent@eduman.local` | `EdumanDemo123` |
+| Parent (second family) | `parent2@eduman.local` | `EdumanDemo123` |
 
 These credentials are local test data only. The seed script refuses to run when `NODE_ENV=production` unless `SEED_ALLOW=true` is set for a disposable environment.
 

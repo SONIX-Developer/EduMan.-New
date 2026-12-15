@@ -113,10 +113,10 @@ async function StaffFees({ context }: { context: Context }) {
         description={`Fee ledger and external payment records · ${monthLabel()}`}
         actions={
           <>
-            <LinkButton href="/fees/structures" variant="secondary">
+            <LinkButton href="/fees/structures" variant="secondary" className="w-full sm:w-auto">
               Fee structures
             </LinkButton>
-            <LinkButton href="/fees/record">
+            <LinkButton href="/fees/record" className="w-full sm:w-auto">
               <Icon name="plus" size={16} /> Record payment
             </LinkButton>
           </>
@@ -136,7 +136,38 @@ async function StaffFees({ context }: { context: Context }) {
           {recent.length === 0 ? (
             <EmptyState icon="wallet" title="No payments yet" description="Record the first payment to start the ledger." />
           ) : (
-            <div className="table-wrap rounded-none border-0">
+            <>
+              <ul className="divide-y divide-[color:var(--glass-line)] md:hidden">
+                {recent.map(({ payment, studentName, studentLast, studentUid }) => (
+                  <li key={payment.id} className="px-4 py-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-ink">
+                          {studentName} {studentLast}
+                        </p>
+                        <p className="font-mono text-[11px] text-muted">
+                          {studentUid} · {payment.receiptNo}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="text-sm font-semibold text-ink">{formatINR(payment.amountPaise)}</p>
+                        <p className="text-[11px] text-muted">{formatDate(payment.paidAt)}</p>
+                      </div>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <Badge tone={payment.status === "paid" ? "success" : "danger"}>{payment.status}</Badge>
+                      <span className="text-[11px] text-muted">{METHOD_LABELS[payment.method]}</span>
+                      <Link
+                        href={`/fees/receipt/${payment.id}`}
+                        className="ml-auto text-xs font-medium text-primary hover:underline"
+                      >
+                        Open receipt
+                      </Link>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="table-wrap hidden rounded-none border-0 md:block">
               <table className="table">
                 <thead>
                   <tr>
@@ -170,7 +201,8 @@ async function StaffFees({ context }: { context: Context }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
         </Card>
 
@@ -315,7 +347,7 @@ async function ParentFees({ context }: { context: Context }) {
                       </div>
                       <Badge tone={balance === 0 ? "success" : "danger"}>{balance === 0 ? "Paid" : "Due"}</Badge>
                     </div>
-                    <div className="mt-2 flex justify-between text-xs">
+                    <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:flex sm:flex-wrap sm:justify-between">
                       <span className="text-muted">Total {formatINR(account.totalPaise)}</span>
                       {account.discountPaise > 0 ? <span className="text-accent">Discount {formatINR(account.discountPaise)}</span> : null}
                       {account.finePaise > 0 ? <span className="text-danger">Fine {formatINR(account.finePaise)}</span> : null}
@@ -335,14 +367,14 @@ async function ParentFees({ context }: { context: Context }) {
           ) : (
             <ul className="divide-y divide-line">
               {paymentRows.map((payment) => (
-                <li key={payment.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                  <div>
+                <li key={payment.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                  <div className="min-w-0">
                     <p className="font-mono text-xs font-semibold text-ink">{payment.receiptNo}</p>
                     <p className="text-xs text-muted">
                       {formatDate(payment.paidAt)} · {METHOD_LABELS[payment.method] ?? payment.method}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2">
                     <span className="text-sm font-semibold">{formatINR(payment.amountPaise)}</span>
                     {payment.status === "paid" ? (
                       <Link href={`/fees/receipt/${payment.id}`} className="btn-secondary btn-sm">

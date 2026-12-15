@@ -101,8 +101,8 @@ export default async function StudentLedgerPage({
         description="Payments are recorded manually. Receipts are generated on save."
         actions={
           <>
-            <Link href={`/students/${student.id}`} className="btn-secondary">Student profile</Link>
-            <Link href="/fees" className="btn-secondary">All fees</Link>
+            <Link href={`/students/${student.id}`} className="btn-secondary w-full sm:w-auto">Student profile</Link>
+            <Link href="/fees" className="btn-secondary w-full sm:w-auto">All fees</Link>
           </>
         }
       />
@@ -188,7 +188,43 @@ export default async function StudentLedgerPage({
             {paymentRows.length === 0 ? (
               <EmptyState icon="file" title="No payments recorded" />
             ) : (
-              <div className="table-wrap rounded-none border-0">
+              <>
+              <ul className="divide-y divide-[color:var(--glass-line)] md:hidden">
+                {paymentRows.map((payment) => (
+                  <li key={payment.id} className="px-4 py-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-mono text-xs font-semibold text-ink">{payment.receiptNo}</p>
+                        <p className="text-[11px] text-muted">
+                          {formatDate(payment.paidAt)} · {payment.method.replace("_", " ")}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="text-sm font-semibold text-ink">{formatINR(payment.amountPaise)}</p>
+                        <Badge tone={payment.status === "paid" ? "success" : "danger"}>{payment.status}</Badge>
+                      </div>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <Link href={`/fees/receipt/${payment.id}`} className="btn-secondary btn-sm">
+                        Receipt
+                      </Link>
+                      {context.role === "owner" && payment.status === "paid" ? (
+                        <details className="relative">
+                          <summary className="btn-ghost btn-sm cursor-pointer text-danger">Void</summary>
+                          <form action={voidPayment} className="mt-2 w-full space-y-2 rounded-xl border border-[color:var(--glass-line)] bg-surface p-3">
+                            <input type="hidden" name="paymentId" value={payment.id} />
+                            <Field label="Void reason" htmlFor={`void-m-${payment.id}`} required>
+                              <input id={`void-m-${payment.id}`} name="reason" required minLength={3} className="input" />
+                            </Field>
+                            <button type="submit" className="btn-danger btn-sm w-full">Confirm void</button>
+                          </form>
+                        </details>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="table-wrap hidden rounded-none border-0 md:block">
                 <table className="table">
                   <thead>
                     <tr>
@@ -230,6 +266,7 @@ export default async function StudentLedgerPage({
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </Card>
         </div>

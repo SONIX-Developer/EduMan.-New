@@ -58,24 +58,24 @@ export function AiAssistant({ role, userName }: { role: Role; userName: string }
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:opacity-95 lg:bottom-6 lg:right-6"
+        className="btn-primary fixed bottom-24 right-4 z-40 min-h-11 rounded-full px-4 py-3 text-sm shadow-pop lg:bottom-6 lg:right-6"
         aria-label="Open AI Assistant"
       >
-        <Icon name="search" size={18} />
+        <Icon name="sparkle" size={18} />
         <span className="hidden sm:inline">AI Assistant</span>
       </button>
 
       {open ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center" role="presentation">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#08161c]/40 p-3 backdrop-blur-[3px] sm:items-center" role="presentation">
           <section
-            className="flex max-h-[86dvh] w-full max-w-lg flex-col overflow-hidden rounded-xl bg-surface shadow-2xl"
+            className="glass-strong flex max-h-[86dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl"
             role="dialog"
             aria-modal="true"
             aria-label="AI Assistant"
           >
-            <header className="flex items-center justify-between border-b border-line px-4 py-3">
+            <header className="flex items-center justify-between border-b border-[color:var(--glass-line)] px-4 py-3">
               <div>
-                <h2 className="text-base font-semibold text-ink">AI Assistant</h2>
+                <h2 className="font-display text-lg leading-none text-ink">AI Assistant</h2>
                 <p className="text-xs text-muted">Answers use only records you may see.</p>
               </div>
               <button type="button" onClick={() => setOpen(false)} className="btn-ghost min-h-9 px-2" aria-label="Close AI Assistant">
@@ -94,7 +94,7 @@ export function AiAssistant({ role, userName }: { role: Role; userName: string }
                         key={index}
                         type="button"
                         onClick={() => void ask(suggestionFor(role, index))}
-                        className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-xs font-medium text-ink"
+                        className="rounded-full border border-[color:var(--glass-line)] bg-surface-2 px-3 py-1.5 text-xs font-medium text-ink transition hover:border-primary/40"
                       >
                         {suggestionFor(role, index)}
                       </button>
@@ -107,8 +107,8 @@ export function AiAssistant({ role, userName }: { role: Role; userName: string }
                   <div
                     className={
                       message.role === "user"
-                        ? "max-w-[85%] whitespace-pre-line rounded-lg bg-primary px-3 py-2 text-sm text-white"
-                        : "max-w-[90%] whitespace-pre-line rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-ink"
+                        ? "brand-panel max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm"
+                        : "max-w-[90%] whitespace-pre-line rounded-2xl border border-[color:var(--glass-line)] bg-surface-2 px-3.5 py-2 text-sm text-ink"
                     }
                   >
                     {message.text}
