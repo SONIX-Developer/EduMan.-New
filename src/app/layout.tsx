@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { GlassSelects } from "@/components/glass-selects";
 import { ServiceWorkerRegister } from "@/components/sw-register";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-dvh font-sans antialiased">
         {children}
+        <GlassSelects />
         <ServiceWorkerRegister />
       </body>
     </html>

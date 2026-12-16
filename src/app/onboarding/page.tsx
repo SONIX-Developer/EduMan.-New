@@ -43,8 +43,8 @@ export default async function OnboardingPage({
       <header className="glass rounded-none border-x-0 border-t-0">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <Image src="/images/eduman-logo-symbol.png" alt="" width={34} height={34} className="h-9 w-9" />
-            <span className="font-display text-2xl text-ink">EduMan.</span>
+            <Image src="/images/eduman-logo-symbol.png" alt="" width={48} height={48} className="h-11 w-11 object-contain" />
+            <span className="font-display text-3xl tracking-tight text-ink">EduMan.</span>
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle compact />

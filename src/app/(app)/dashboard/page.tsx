@@ -1,28 +1,10 @@
 import Link from "next/link";
-import { and, count, desc, eq, gte, inArray, lte, or, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { PageAlerts } from "@/components/app/page-alerts";
 import { Icon, type IconName } from "@/components/icons";
 import { Badge, Card, CardHeader, EmptyState, LinkButton, PageHeader, StatCard } from "@/components/ui";
 import { getDb } from "@/lib/db";
-import {
-  attendanceRecords,
-  attendanceRegisters,
-  auditEvents,
-  batches,
-  circulars,
-  classwork,
-  correctionRequests,
-  enrolments,
-  exams,
-  feeAccounts,
-  leaveRequests,
-  payments,
-  queries,
-  students,
-  subjects,
-  teacherAssignments,
-  timetableSlots,
-} from "@/lib/db/schema";
+
 import {
   currentMonthRange,
   formatDate,
@@ -73,89 +55,75 @@ function QuickAction({ href, icon, label }: { href: string; icon: IconName; labe
   );
 }
 
+type OwnerRow = {
+  activeStudents: number;
+  billed: string;
+  paid: string;
+  monthPaid: string;
+  attendance: Array<{ status: string; value: number }>;
+  drafts: Array<{ id: string; batchId: string; batchName: string }>;
+  corrections: number;
+  leaves: number;
+  audit: Array<{ id: string; action: string; summary: string; createdAt: string }>;
+};
+
 async function OwnerDashboard({ context }: { context: Context }) {
   const db = getDb();
   const org = context.organisation.id;
   const today = todayISO();
   const month = currentMonthRange();
 
-  const [
-    studentRows,
-    billedRows,
-    paidRows,
-    monthPaidRows,
-    attendanceRows,
-    draftRegisters,
-    correctionRows,
-    leaveRows,
-    recentAudit,
-  ] = await Promise.all([
-    db
-      .select({ value: count() })
-      .from(students)
-      .where(and(eq(students.organisationId, org), eq(students.status, "active"))),
-    db
-      .select({
-        total: sql<number>`coalesce(sum(${feeAccounts.totalPaise} - ${feeAccounts.discountPaise} + ${feeAccounts.finePaise}), 0)`,
-      })
-      .from(feeAccounts)
-      .where(eq(feeAccounts.organisationId, org)),
-    db
-      .select({ total: sql<number>`coalesce(sum(${payments.amountPaise}), 0)` })
-      .from(payments)
-      .where(and(eq(payments.organisationId, org), eq(payments.status, "paid"))),
-    db
-      .select({ total: sql<number>`coalesce(sum(${payments.amountPaise}), 0)` })
-      .from(payments)
-      .where(
-        and(
-          eq(payments.organisationId, org),
-          eq(payments.status, "paid"),
-          gte(payments.paidAt, month.start),
-          lte(payments.paidAt, month.end),
-        ),
-      ),
-    db
-      .select({ status: attendanceRecords.status, value: count() })
-      .from(attendanceRecords)
-      .innerJoin(attendanceRegisters, eq(attendanceRegisters.id, attendanceRecords.registerId))
-      .where(and(eq(attendanceRecords.organisationId, org), eq(attendanceRegisters.date, today)))
-      .groupBy(attendanceRecords.status),
-    db
-      .select({ id: attendanceRegisters.id, batchId: batches.id, batchName: batches.name })
-      .from(attendanceRegisters)
-      .innerJoin(batches, eq(batches.id, attendanceRegisters.batchId))
-      .where(
-        and(
-          eq(attendanceRegisters.organisationId, org),
-          eq(attendanceRegisters.date, today),
-          eq(attendanceRegisters.status, "draft"),
-        ),
-      ),
-    db
-      .select({ value: count() })
-      .from(correctionRequests)
-      .where(
-        and(
-          eq(correctionRequests.organisationId, org),
-          eq(correctionRequests.status, "pending"),
-        ),
-      ),
-    db
-      .select({ value: count() })
-      .from(leaveRequests)
-      .where(and(eq(leaveRequests.organisationId, org), eq(leaveRequests.status, "pending"))),
-    db
-      .select()
-      .from(auditEvents)
-      .where(eq(auditEvents.organisationId, org))
-      .orderBy(desc(auditEvents.createdAt))
-      .limit(6),
-  ]);
-
-  const activeStudents = Number(studentRows[0]?.value ?? 0);
-  const billed = Number(billedRows[0]?.total ?? 0);
-  const paid = Number(paidRows[0]?.total ?? 0);
+  // One round trip: every number and list the overview needs.
+  const result = await db.execute(sql`
+    WITH params AS (
+      SELECT ${org}::text AS org, ${today}::date AS today,
+             ${month.start}::date AS mstart, ${month.end}::date AS mend
+    )
+    SELECT
+      (SELECT count(*) FROM students s, params p
+        WHERE s.organisation_id = p.org AND s.status = 'active')::int AS "activeStudents",
+      (SELECT coalesce(sum(f.total_paise - f.discount_paise + f.fine_paise), 0)
+        FROM fee_accounts f, params p WHERE f.organisation_id = p.org)::bigint AS billed,
+      (SELECT coalesce(sum(pay.amount_paise), 0)
+        FROM payments pay, params p
+        WHERE pay.organisation_id = p.org AND pay.status = 'paid')::bigint AS paid,
+      (SELECT coalesce(sum(pay.amount_paise), 0)
+        FROM payments pay, params p
+        WHERE pay.organisation_id = p.org AND pay.status = 'paid'
+          AND pay.paid_at BETWEEN p.mstart AND p.mend)::bigint AS "monthPaid",
+      (SELECT coalesce(json_agg(json_build_object('status', x.status, 'value', x.value)), '[]'::json)
+        FROM (
+          SELECT ar.status::text AS status, count(*)::int AS value
+          FROM attendance_records ar
+          JOIN attendance_registers reg ON reg.id = ar.register_id, params p
+          WHERE ar.organisation_id = p.org AND reg.date = p.today
+          GROUP BY ar.status
+        ) x) AS attendance,
+      (SELECT coalesce(json_agg(json_build_object('id', reg.id, 'batchId', b.id, 'batchName', b.name)), '[]'::json)
+        FROM attendance_registers reg
+        JOIN batches b ON b.id = reg.batch_id, params p
+        WHERE reg.organisation_id = p.org AND reg.date = p.today AND reg.status = 'draft') AS drafts,
+      (SELECT count(*) FROM correction_requests c, params p
+        WHERE c.organisation_id = p.org AND c.status = 'pending')::int AS corrections,
+      (SELECT count(*) FROM leave_requests l, params p
+        WHERE l.organisation_id = p.org AND l.status = 'pending')::int AS leaves,
+      (SELECT coalesce(json_agg(y), '[]'::json)
+        FROM (
+          SELECT a.id, a.action, a.summary, a.created_at AS "createdAt"
+          FROM audit_events a, params p
+          WHERE a.organisation_id = p.org
+          ORDER BY a.created_at DESC LIMIT 6
+        ) y) AS audit
+  `);
+  const data = (result as unknown as { rows: OwnerRow[] }).rows[0];
+  const activeStudents = Number(data?.activeStudents ?? 0);
+  const billed = Number(data?.billed ?? 0);
+  const paid = Number(data?.paid ?? 0);
+  const attendanceRows = data?.attendance ?? [];
+  const draftRegisters = data?.drafts ?? [];
+  const correctionCount = Number(data?.corrections ?? 0);
+  const leaveCount = Number(data?.leaves ?? 0);
+  const recentAudit = data?.audit ?? [];
   const due = Math.max(0, billed - paid);
   const present = attendanceRows
     .filter((row) => row.status === "present" || row.status === "late")
@@ -164,8 +132,7 @@ async function OwnerDashboard({ context }: { context: Context }) {
     .filter((row) => row.status !== "unmarked")
     .reduce((total, row) => total + Number(row.value), 0);
   const attendancePct = totalMarked ? percent(present, totalMarked) : null;
-  const pendingActions =
-    draftRegisters.length + Number(correctionRows[0]?.value ?? 0) + Number(leaveRows[0]?.value ?? 0);
+  const pendingActions = draftRegisters.length + correctionCount + leaveCount;
 
   return (
     <>
@@ -196,7 +163,7 @@ async function OwnerDashboard({ context }: { context: Context }) {
         />
         <StatCard
           label="Fees collected"
-          value={formatINR(Number(monthPaidRows[0]?.total ?? 0))}
+          value={formatINR(Number(data?.monthPaid ?? 0))}
           icon="wallet"
           tone="success"
           hint={monthLabel()}
@@ -237,12 +204,12 @@ async function OwnerDashboard({ context }: { context: Context }) {
                     </Link>
                   </li>
                 ))}
-                {Number(correctionRows[0]?.value ?? 0) > 0 ? (
+                {correctionCount > 0 ? (
                   <li className="flex items-center justify-between gap-3 px-4 py-3">
                     <div>
                       <p className="text-sm font-medium text-ink">
-                        {Number(correctionRows[0]?.value)} profile correction request
-                        {Number(correctionRows[0]?.value) === 1 ? "" : "s"}
+                        {correctionCount} profile correction request
+                        {correctionCount === 1 ? "" : "s"}
                       </p>
                       <p className="text-xs text-muted">Parents asked to update a child record.</p>
                     </div>
@@ -251,12 +218,12 @@ async function OwnerDashboard({ context }: { context: Context }) {
                     </Link>
                   </li>
                 ) : null}
-                {Number(leaveRows[0]?.value ?? 0) > 0 ? (
+                {leaveCount > 0 ? (
                   <li className="flex items-center justify-between gap-3 px-4 py-3">
                     <div>
                       <p className="text-sm font-medium text-ink">
-                        {Number(leaveRows[0]?.value)} staff leave request
-                        {Number(leaveRows[0]?.value) === 1 ? "" : "s"}
+                        {leaveCount} staff leave request
+                        {leaveCount === 1 ? "" : "s"}
                       </p>
                       <p className="text-xs text-muted">Approve or reject from the staff page.</p>
                     </div>
@@ -335,6 +302,27 @@ async function OwnerDashboard({ context }: { context: Context }) {
   );
 }
 
+type TeacherRow = {
+  assignments: Array<{ batchId: string; batchName: string; subjectName: string }>;
+  schedule: Array<{
+    id: string;
+    startTime: string;
+    endTime: string;
+    room: string | null;
+    batchName: string;
+    subjectName: string;
+  }>;
+  registers: Array<{ batchId: string; status: "draft" | "finalised" }>;
+  openQueries: number;
+  recentHomework: Array<{
+    id: string;
+    title: string;
+    kind: "classwork" | "homework";
+    createdAt: string;
+    batchName: string;
+  }>;
+};
+
 async function TeacherDashboard({ context }: { context: Context }) {
   const db = getDb();
   const org = context.organisation.id;
@@ -342,22 +330,46 @@ async function TeacherDashboard({ context }: { context: Context }) {
   const today = todayISO();
   const dayOfWeek = istDayOfWeek();
 
-  const assignments = await db
-    .select({
-      batchId: batches.id,
-      batchName: batches.name,
-      subjectName: subjects.name,
-    })
-    .from(teacherAssignments)
-    .innerJoin(batches, eq(batches.id, teacherAssignments.batchId))
-    .innerJoin(subjects, eq(subjects.id, teacherAssignments.subjectId))
-    .where(
-      and(
-        eq(teacherAssignments.organisationId, org),
-        eq(teacherAssignments.membershipId, membershipId),
-      ),
-    );
-
+  // One round trip: assignments, today's schedule, registers, queries, work.
+  const result = await db.execute(sql`
+    WITH mine AS (
+      SELECT ta.batch_id, b.name AS batch_name, su.name AS subject_name
+      FROM teacher_assignments ta
+      JOIN batches b ON b.id = ta.batch_id
+      JOIN subjects su ON su.id = ta.subject_id
+      WHERE ta.organisation_id = ${org} AND ta.membership_id = ${membershipId}
+    ),
+    my_batches AS (SELECT DISTINCT batch_id FROM mine)
+    SELECT
+      (SELECT coalesce(json_agg(json_build_object(
+          'batchId', m.batch_id, 'batchName', m.batch_name, 'subjectName', m.subject_name)), '[]'::json)
+        FROM mine m) AS assignments,
+      (SELECT coalesce(json_agg(json_build_object(
+          'id', t.id, 'startTime', t.start_time, 'endTime', t.end_time, 'room', t.room,
+          'batchName', b.name, 'subjectName', s.name) ORDER BY t.start_time), '[]'::json)
+        FROM timetable_slots t
+        JOIN batches b ON b.id = t.batch_id
+        JOIN subjects s ON s.id = t.subject_id
+        WHERE t.organisation_id = ${org} AND t.teacher_membership_id = ${membershipId}
+          AND t.day_of_week = ${dayOfWeek}) AS schedule,
+      (SELECT coalesce(json_agg(json_build_object('batchId', r.batch_id, 'status', r.status)), '[]'::json)
+        FROM attendance_registers r
+        WHERE r.organisation_id = ${org} AND r.date = ${today}::date
+          AND r.batch_id IN (SELECT batch_id FROM my_batches)) AS registers,
+      (SELECT count(*) FROM queries q
+        WHERE q.organisation_id = ${org} AND q.status = 'open'
+          AND q.batch_id IN (SELECT batch_id FROM my_batches))::int AS "openQueries",
+      (SELECT coalesce(json_agg(x), '[]'::json)
+        FROM (
+          SELECT c.id, c.title, c.kind::text AS kind, c.created_at AS "createdAt", b.name AS "batchName"
+          FROM classwork c
+          JOIN batches b ON b.id = c.batch_id
+          WHERE c.organisation_id = ${org} AND c.batch_id IN (SELECT batch_id FROM my_batches)
+          ORDER BY c.created_at DESC LIMIT 4
+        ) x) AS "recentHomework"
+  `);
+  const data = (result as unknown as { rows: TeacherRow[] }).rows[0];
+  const assignments = data?.assignments ?? [];
   const batchMap = new Map<string, { id: string; name: string; subjects: string[] }>();
   for (const assignment of assignments) {
     const entry = batchMap.get(assignment.batchId) ?? { id: assignment.batchId, name: assignment.batchName, subjects: [] };
@@ -365,72 +377,11 @@ async function TeacherDashboard({ context }: { context: Context }) {
     batchMap.set(assignment.batchId, entry);
   }
   const assignedBatches = Array.from(batchMap.values());
-  const batchIds = assignedBatches.map((batch) => batch.id);
-
-  const [schedule, registers, openQueryRows, recentHomework] = await Promise.all([
-    db
-      .select({
-        id: timetableSlots.id,
-        startTime: timetableSlots.startTime,
-        endTime: timetableSlots.endTime,
-        room: timetableSlots.room,
-        batchName: batches.name,
-        subjectName: subjects.name,
-      })
-      .from(timetableSlots)
-      .innerJoin(batches, eq(batches.id, timetableSlots.batchId))
-      .innerJoin(subjects, eq(subjects.id, timetableSlots.subjectId))
-      .where(
-        and(
-          eq(timetableSlots.organisationId, org),
-          eq(timetableSlots.teacherMembershipId, membershipId),
-          eq(timetableSlots.dayOfWeek, dayOfWeek),
-        ),
-      )
-      .orderBy(timetableSlots.startTime),
-    batchIds.length
-      ? db
-          .select({ batchId: attendanceRegisters.batchId, status: attendanceRegisters.status })
-          .from(attendanceRegisters)
-          .where(
-            and(
-              eq(attendanceRegisters.organisationId, org),
-              eq(attendanceRegisters.date, today),
-              inArray(attendanceRegisters.batchId, batchIds),
-            ),
-          )
-      : Promise.resolve([]),
-    batchIds.length
-      ? db
-          .select({ value: count() })
-          .from(queries)
-          .where(
-            and(
-              eq(queries.organisationId, org),
-              eq(queries.status, "open"),
-              inArray(queries.batchId, batchIds),
-            ),
-          )
-      : Promise.resolve([{ value: 0 }]),
-    batchIds.length
-      ? db
-          .select({
-            id: classwork.id,
-            title: classwork.title,
-            kind: classwork.kind,
-            createdAt: classwork.createdAt,
-            batchName: batches.name,
-          })
-          .from(classwork)
-          .innerJoin(batches, eq(batches.id, classwork.batchId))
-          .where(and(eq(classwork.organisationId, org), inArray(classwork.batchId, batchIds)))
-          .orderBy(desc(classwork.createdAt))
-          .limit(4)
-      : Promise.resolve([]),
-  ]);
-
+  const schedule = data?.schedule ?? [];
+  const registers = data?.registers ?? [];
+  const recentHomework = data?.recentHomework ?? [];
   const registerStatus = new Map(registers.map((register) => [register.batchId, register.status]));
-  const openQueries = Number(openQueryRows[0]?.value ?? 0);
+  const openQueries = Number(data?.openQueries ?? 0);
 
   return (
     <>
@@ -576,12 +527,96 @@ async function ParentDashboard({ context }: { context: Context }) {
   const month = currentMonthRange();
   const dayOfWeek = istDayOfWeek();
 
-  const childRows = await db
-    .select()
-    .from(students)
-    .where(and(eq(students.id, childId), eq(students.organisationId, org)))
-    .limit(1);
-  const child = childRows[0];
+  type ParentRow = {
+    child: {
+      id: string;
+      first_name: string;
+      last_name: string;
+      uid: string;
+      roll_no: string | null;
+      batch_id: string | null;
+      batch_name: string | null;
+    } | null;
+    attendance: Array<{ status: string; value: number }>;
+    billed: string;
+    paid: string;
+    schedule: Array<{ id: string; startTime: string; endTime: string; subjectName: string; room: string | null }>;
+    homework: Array<{ id: string; title: string; kind: "classwork" | "homework"; dueDate: string | null; subjectName: string }>;
+    publishedExams: number;
+    notices: Array<{ id: string; title: string; publishedAt: string; batchId: string | null }>;
+  };
+
+  // One round trip: child, batch, fees, attendance, timetable, work, notices.
+  const result = await db.execute(sql`
+    WITH child AS (
+      SELECT s.*, e.batch_id, b.name AS batch_name
+      FROM students s
+      LEFT JOIN enrolments e ON e.student_id = s.id AND e.active = true
+      LEFT JOIN batches b ON b.id = e.batch_id
+      WHERE s.id = ${childId} AND s.organisation_id = ${org}
+      LIMIT 1
+    ),
+    info AS (
+      SELECT id, batch_id, batch_name FROM child
+    )
+    SELECT
+      (SELECT row_to_json(child) FROM child) AS child,
+      (SELECT coalesce(json_agg(json_build_object('status', x.status, 'value', x.value)), '[]'::json)
+        FROM (
+          SELECT ar.status::text AS status, count(*)::int AS value
+          FROM attendance_records ar
+          JOIN attendance_registers reg ON reg.id = ar.register_id
+          WHERE ar.organisation_id = ${org}
+            AND ar.student_id = (SELECT id FROM info)
+            AND reg.status = 'finalised'
+            AND reg.date BETWEEN ${month.start}::date AND ${month.end}::date
+          GROUP BY ar.status
+        ) x) AS attendance,
+      (SELECT coalesce(sum(f.total_paise - f.discount_paise + f.fine_paise), 0)
+        FROM fee_accounts f
+        WHERE f.organisation_id = ${org} AND f.student_id = (SELECT id FROM info))::bigint AS billed,
+      (SELECT coalesce(sum(pay.amount_paise), 0)
+        FROM payments pay
+        WHERE pay.organisation_id = ${org} AND pay.student_id = (SELECT id FROM info)
+          AND pay.status = 'paid')::bigint AS paid,
+      (SELECT coalesce(json_agg(json_build_object(
+          'id', t.id, 'startTime', t.start_time, 'endTime', t.end_time,
+          'subjectName', s.name, 'room', t.room) ORDER BY t.start_time), '[]'::json)
+        FROM timetable_slots t
+        JOIN subjects s ON s.id = t.subject_id
+        WHERE t.organisation_id = ${org}
+          AND t.batch_id = (SELECT batch_id FROM info)
+          AND t.day_of_week = ${dayOfWeek}) AS schedule,
+      (SELECT coalesce(json_agg(x), '[]'::json)
+        FROM (
+          SELECT c.id, c.title, c.kind::text AS kind, c.due_date AS "dueDate", s.name AS "subjectName"
+          FROM classwork c
+          JOIN subjects s ON s.id = c.subject_id
+          WHERE c.organisation_id = ${org} AND c.batch_id = (SELECT batch_id FROM info)
+          ORDER BY c.created_at DESC LIMIT 3
+        ) x) AS homework,
+      (SELECT count(*) FROM exams e
+        WHERE e.organisation_id = ${org} AND e.batch_id = (SELECT batch_id FROM info)
+          AND e.published = true)::int AS "publishedExams",
+      (SELECT coalesce(json_agg(y), '[]'::json)
+        FROM (
+          SELECT c.id, c.title, c.published_at AS "publishedAt", c.batch_id AS "batchId"
+          FROM circulars c
+          WHERE c.organisation_id = ${org}
+            AND (c.audience = 'all' OR c.batch_id = (SELECT batch_id FROM info))
+          ORDER BY c.published_at DESC LIMIT 3
+        ) y) AS notices
+  `);
+  const data = (result as unknown as { rows: ParentRow[] }).rows[0];
+  const child = data?.child
+    ? {
+        id: data.child.id,
+        firstName: data.child.first_name,
+        lastName: data.child.last_name,
+        uid: data.child.uid,
+        rollNo: data.child.roll_no,
+      }
+    : null;
   if (!child) {
     return (
       <Card>
@@ -590,107 +625,14 @@ async function ParentDashboard({ context }: { context: Context }) {
     );
   }
 
-  const enrolmentRows = await db
-    .select({ batchId: batches.id, batchName: batches.name })
-    .from(enrolments)
-    .innerJoin(batches, eq(batches.id, enrolments.batchId))
-    .where(and(eq(enrolments.studentId, child.id), eq(enrolments.active, true)))
-    .limit(1);
-  const batch = enrolmentRows[0];
-
-  const [attendanceRows, accountRows, paidRows, schedule, homework, publishedExams, notices] =
-    await Promise.all([
-      db
-        .select({ status: attendanceRecords.status, value: count() })
-        .from(attendanceRecords)
-        .innerJoin(attendanceRegisters, eq(attendanceRegisters.id, attendanceRecords.registerId))
-        .where(
-          and(
-            eq(attendanceRecords.organisationId, org),
-            eq(attendanceRecords.studentId, child.id),
-            eq(attendanceRegisters.status, "finalised"),
-            gte(attendanceRegisters.date, month.start),
-            lte(attendanceRegisters.date, month.end),
-          ),
-        )
-        .groupBy(attendanceRecords.status),
-      db
-        .select({
-          total: sql<number>`coalesce(sum(${feeAccounts.totalPaise} - ${feeAccounts.discountPaise} + ${feeAccounts.finePaise}), 0)`,
-        })
-        .from(feeAccounts)
-        .where(and(eq(feeAccounts.organisationId, org), eq(feeAccounts.studentId, child.id))),
-      db
-        .select({ total: sql<number>`coalesce(sum(${payments.amountPaise}), 0)` })
-        .from(payments)
-        .where(
-          and(
-            eq(payments.organisationId, org),
-            eq(payments.studentId, child.id),
-            eq(payments.status, "paid"),
-          ),
-        ),
-      batch
-        ? db
-            .select({
-              id: timetableSlots.id,
-              startTime: timetableSlots.startTime,
-              endTime: timetableSlots.endTime,
-              subjectName: subjects.name,
-              room: timetableSlots.room,
-            })
-            .from(timetableSlots)
-            .innerJoin(subjects, eq(subjects.id, timetableSlots.subjectId))
-            .where(
-              and(
-                eq(timetableSlots.organisationId, org),
-                eq(timetableSlots.batchId, batch.batchId),
-                eq(timetableSlots.dayOfWeek, dayOfWeek),
-              ),
-            )
-            .orderBy(timetableSlots.startTime)
-        : Promise.resolve([]),
-      batch
-        ? db
-            .select({
-              id: classwork.id,
-              title: classwork.title,
-              kind: classwork.kind,
-              dueDate: classwork.dueDate,
-              subjectName: subjects.name,
-            })
-            .from(classwork)
-            .innerJoin(subjects, eq(subjects.id, classwork.subjectId))
-            .where(and(eq(classwork.organisationId, org), eq(classwork.batchId, batch.batchId)))
-            .orderBy(desc(classwork.createdAt))
-            .limit(3)
-        : Promise.resolve([]),
-      batch
-        ? db
-            .select({ value: count() })
-            .from(exams)
-            .where(
-              and(
-                eq(exams.organisationId, org),
-                eq(exams.batchId, batch.batchId),
-                eq(exams.published, true),
-              ),
-            )
-        : Promise.resolve([{ value: 0 }]),
-      db
-        .select({ id: circulars.id, title: circulars.title, publishedAt: circulars.publishedAt, batchId: circulars.batchId })
-        .from(circulars)
-        .where(
-          and(
-            eq(circulars.organisationId, org),
-            batch
-              ? or(eq(circulars.audience, "all"), eq(circulars.batchId, batch.batchId))
-              : eq(circulars.audience, "all"),
-          ),
-        )
-        .orderBy(desc(circulars.publishedAt))
-        .limit(3),
-    ]);
+  const childRow = data!.child!;
+  const batch = childRow.batch_id && childRow.batch_name
+    ? { batchId: childRow.batch_id, batchName: childRow.batch_name }
+    : undefined;
+  const attendanceRows = data?.attendance ?? [];
+  const schedule = data?.schedule ?? [];
+  const homework = data?.homework ?? [];
+  const notices = data?.notices ?? [];
 
   const present = attendanceRows
     .filter((row) => row.status === "present" || row.status === "late")
@@ -699,10 +641,10 @@ async function ParentDashboard({ context }: { context: Context }) {
     .filter((row) => row.status !== "unmarked")
     .reduce((total, row) => total + Number(row.value), 0);
   const attendancePct = marked ? percent(present, marked) : null;
-  const billed = Number(accountRows[0]?.total ?? 0);
-  const paid = Number(paidRows[0]?.total ?? 0);
+  const billed = Number(data?.billed ?? 0);
+  const paid = Number(data?.paid ?? 0);
   const due = Math.max(0, billed - paid);
-  const published = Number(publishedExams[0]?.value ?? 0);
+  const published = Number(data?.publishedExams ?? 0);
 
   const tiles: Array<{ href: string; icon: IconName; label: string; meta?: string }> = [
     { href: "/children", icon: "user", label: "Student profile" },

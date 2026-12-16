@@ -95,9 +95,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div className="flex min-h-dvh min-w-0 flex-col">
         <header className="glass sticky top-0 z-30 rounded-none border-x-0 border-t-0">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
-            <div className="flex items-center gap-2 lg:hidden">
+            <div className="flex min-w-0 items-center gap-2 lg:hidden">
               <MobileMenuButton items={items} />
-              <BrandLogo compact />
+              <BrandLogo />
             </div>
 
             <div className="hidden min-w-0 flex-1 items-center gap-3 sm:flex">
@@ -202,7 +202,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </header>
         <AiAssistant role={context.role} userName={context.user.name} />
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 sm:px-6 lg:pb-10">{children}</main>
+        <main className="fade-up mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 sm:px-6 lg:pb-10">{children}</main>
 
         <BottomNav items={primary} />
       </div>

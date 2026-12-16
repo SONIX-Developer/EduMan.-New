@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { GoogleButton } from "@/components/auth/google-button";
 import { Icon } from "@/components/icons";
 import { TurnstileField } from "@/components/turnstile";
 import { Alert, Field } from "@/components/ui";
@@ -18,7 +19,7 @@ function resetTurnstile() {
   }
 }
 
-export function LoginForm() {
+export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
@@ -64,57 +65,67 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      {searchParams.get("reset") ? (
-        <Alert tone="success" title="Password updated">
-          Sign in with your new password.
-        </Alert>
-      ) : null}
-      {error ? <Alert tone="error">{error}</Alert> : null}
+    <div className="space-y-4">
+      <GoogleButton enabled={googleEnabled} label="Continue with Google" callbackURL="/dashboard" />
 
-      <Field label="Email address" htmlFor="email" required>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          className="input"
-          placeholder="you@institute.edu"
-        />
-      </Field>
-
-      <Field label="Password" htmlFor="password" required>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          className="input"
-          placeholder="Your password"
-        />
-      </Field>
-
-      <div className="flex items-center justify-between">
-        <Link href="/forgot-password" className="link text-sm">
-          Forgot password?
-        </Link>
+      <div className="flex items-center gap-3">
+        <div className="h-px flex-1 bg-line" />
+        <span className="text-xs font-medium text-muted">or with email</span>
+        <div className="h-px flex-1 bg-line" />
       </div>
 
-      <TurnstileField siteKey={siteKey} />
+      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+        {searchParams.get("reset") ? (
+          <Alert tone="success" title="Password updated">
+            Sign in with your new password.
+          </Alert>
+        ) : null}
+        {error ? <Alert tone="error">{error}</Alert> : null}
 
-      <button type="submit" className="btn-primary w-full" disabled={loading || !ready}>
-        {loading ? "Signing in…" : "Sign in"}
-        {!loading ? <Icon name="arrow-right" size={18} /> : null}
-      </button>
+        <Field label="Email address" htmlFor="email" required>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            className="input"
+            placeholder="you@institute.edu"
+          />
+        </Field>
 
-      <p className="text-center text-sm text-muted">
-        New to EduMan?{" "}
-        <Link href="/signup" className="link">
-          Create an account
-        </Link>
-      </p>
-    </form>
+        <Field label="Password" htmlFor="password" required>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            className="input"
+            placeholder="Your password"
+          />
+        </Field>
+
+        <div className="flex items-center justify-between">
+          <Link href="/forgot-password" className="link text-sm">
+            Forgot password?
+          </Link>
+        </div>
+
+        <TurnstileField siteKey={siteKey} />
+
+        <button type="submit" className="btn-primary w-full" disabled={loading || !ready}>
+          {loading ? "Signing in…" : "Sign in"}
+          {!loading ? <Icon name="arrow-right" size={18} /> : null}
+        </button>
+
+        <p className="text-center text-sm text-muted">
+          New to EduMan?{" "}
+          <Link href="/signup" className="link">
+            Create an account
+          </Link>
+        </p>
+      </form>
+    </div>
   );
 }

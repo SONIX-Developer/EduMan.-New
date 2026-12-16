@@ -60,12 +60,12 @@ export default function LandingPage() {
             <Image
               src="/images/eduman-logo-symbol.png"
               alt="EduMan logo"
-              width={36}
-              height={36}
-              className="h-9 w-9 object-contain"
+              width={48}
+              height={48}
+              className="h-11 w-11 object-contain sm:h-12 sm:w-12"
               priority
             />
-            <span className="font-display text-2xl leading-none text-ink">
+            <span className="font-display text-3xl leading-none tracking-tight text-ink sm:text-4xl">
               EduMan<span className="text-accent">.</span>
             </span>
           </Link>

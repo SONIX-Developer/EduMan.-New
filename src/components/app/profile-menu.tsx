@@ -13,6 +13,7 @@ import {
   updateProfilePhoto,
   type ActionResult,
 } from "@/app/actions/profile";
+import { PasswordChecklist, passwordRules } from "@/components/auth/password-checklist";
 import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
@@ -50,6 +51,8 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<string>("");
   const [feedback, setFeedback] = useState<ActionResult | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNew, setConfirmNew] = useState("");
   const dark = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, () => false);
   const theme: "light" | "dark" = dark ? "dark" : "light";
 
@@ -123,7 +126,7 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
       setFeedback({ ok: false, message: "The new passwords do not match." });
       return;
     }
-    if (!/^(?=.*[A-Za-z])(?=.*\d).{8,128}$/.test(newPassword)) {
+    if (!passwordRules(newPassword).every((rule) => rule.pass)) {
       setFeedback({ ok: false, message: "Use at least 8 characters with a letter and a number." });
       return;
     }
@@ -137,6 +140,8 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
         return { ok: false, message: error.message ?? "Could not change the password." };
       }
       form.reset();
+      setNewPassword("");
+      setConfirmNew("");
       return { ok: true, message: "Password changed." };
     });
   }
@@ -421,6 +426,8 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
                         minLength={8}
                         autoComplete="new-password"
                         className="input"
+                        value={newPassword}
+                        onChange={(event) => setNewPassword(event.target.value)}
                       />
                     </div>
                     <div>
@@ -435,10 +442,12 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
                         minLength={8}
                         autoComplete="new-password"
                         className="input"
+                        value={confirmNew}
+                        onChange={(event) => setConfirmNew(event.target.value)}
                       />
                     </div>
                   </div>
-                  <p className="hint">At least 8 characters with a letter and a number.</p>
+                  <PasswordChecklist password={newPassword} confirm={confirmNew} showMatch />
                   <button type="submit" className="btn-secondary btn-sm" disabled={busy === "password"}>
                     {busy === "password" ? "Changing…" : "Change password"}
                   </button>

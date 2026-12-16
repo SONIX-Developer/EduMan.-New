@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Icon } from "@/components/icons";
 
 const points = [
@@ -16,16 +17,16 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-emerald-300/15 blur-3xl" />
         <Link href="/" className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-lg bg-white/10">
+          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white/12">
             <Image
               src="/images/eduman-logo-symbol.png"
               alt=""
-              width={32}
-              height={32}
-              className="h-8 w-8 object-contain"
+              width={48}
+              height={48}
+              className="h-12 w-12 object-contain"
             />
           </span>
-          <span className="font-display text-3xl">
+          <span className="font-display text-4xl tracking-tight">
             EduMan<span className="text-accent-soft">.</span>
           </span>
         </Link>
@@ -49,13 +50,16 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
       <main className="flex flex-col">
         <div className="glass flex items-center justify-between rounded-none border-x-0 border-t-0 px-5 py-4 lg:hidden">
-          <Link href="/" className="flex items-center gap-2">
-            <Image src="/images/eduman-logo-symbol.png" alt="" width={30} height={30} className="h-8 w-8" />
-            <span className="font-display text-2xl text-ink">EduMan.</span>
+          <Link href="/" className="flex items-center gap-2.5">
+            <Image src="/images/eduman-logo-symbol.png" alt="" width={48} height={48} className="h-11 w-11 object-contain" />
+            <span className="font-display text-3xl tracking-tight text-ink">EduMan.</span>
           </Link>
-          <Link href="/" className="text-sm text-muted hover:text-ink">
-            Home
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle compact />
+            <Link href="/" className="text-sm text-muted hover:text-ink">
+              Home
+            </Link>
+          </div>
         </div>
         <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
           <div className="w-full max-w-md">{children}</div>

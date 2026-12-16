@@ -7,6 +7,7 @@ import { getDb } from "./db";
 import { account, session, user, verification } from "./db/schema";
 import { rateLimit } from "./rate-limit";
 import { verifyTurnstile } from "./turnstile";
+import { checkEmailDeliverable } from "./email-check";
 
 const verificationEnabled = process.env.REQUIRE_EMAIL_VERIFICATION === "true";
 
@@ -76,6 +77,15 @@ function createAuth() {
         await sendVerificationEmail(authUser.email, authUser.name, url);
       },
     },
+    socialProviders:
+      process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+        ? {
+            google: {
+              clientId: process.env.GOOGLE_CLIENT_ID,
+              clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            },
+          }
+        : undefined,
     session: {
       expiresIn: 60 * 60 * 24 * 7,
       updateAge: 60 * 60 * 24,
@@ -122,11 +132,19 @@ function createAuth() {
         }
 
         if (path === "/sign-up/email") {
-          const body = ctx.body as { password?: unknown } | undefined;
+          const body = ctx.body as { password?: unknown; email?: unknown } | undefined;
           if (typeof body?.password !== "string" || !PASSWORD_PATTERN.test(body.password)) {
             throw new APIError("BAD_REQUEST", {
               message: "Password must be at least 8 characters and include a letter and a number.",
             });
+          }
+          if (typeof body?.email === "string") {
+            const check = await checkEmailDeliverable(body.email);
+            if (!check.ok) {
+              throw new APIError("BAD_REQUEST", {
+                message: check.message ?? "Enter a real email address.",
+              });
+            }
           }
         }
       }),

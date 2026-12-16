@@ -50,17 +50,17 @@ export function BottomNav({ items }: { items: NavItem[] }) {
   return (
     <nav
       aria-label="Primary navigation"
-      className="bottom-nav fixed bottom-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-2xl lg:hidden"
+      className="bottom-nav fixed bottom-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-3xl lg:hidden"
     >
       <ul className="flex items-stretch gap-0.5 p-1">
         {items.map((item) => {
           const active = isActive(pathname, item.href);
           return (
             <li key={item.href} className="min-w-0 flex-1">
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`press flex min-h-[3.25rem] flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[0.6875rem] leading-none ${
+                    <Link
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        className={`press flex min-h-[3.25rem] flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-1.5 text-[0.6875rem] leading-none ${
                   active ? "text-primary-deep" : "text-muted"
                 }`}
               >
@@ -142,7 +142,7 @@ export function MobileMenuButton({ items }: { items: NavItem[] }) {
                 href={item.href}
                 onClick={() => setOpen(false)}
                 aria-current={active ? "page" : undefined}
-                className={`press flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium ${
+                className={`press flex min-h-11 items-center gap-2.5 rounded-2xl px-3 py-3 text-sm font-medium ${
                   active ? "bg-primary-soft text-primary-deep" : "text-muted hover:bg-surface-2"
                 }`}
               >
@@ -159,16 +159,16 @@ export function MobileMenuButton({ items }: { items: NavItem[] }) {
 
 export function BrandLogo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/dashboard" className="flex items-center gap-2.5">
+    <Link href="/dashboard" className="flex shrink-0 items-center gap-2.5" aria-label="EduMan home">
       <Image
         src="/images/eduman-logo-symbol.png"
-        alt="EduMan"
-        width={34}
-        height={34}
-        className="h-9 w-9 object-contain"
+        alt=""
+        width={48}
+        height={48}
+        className="h-11 w-11 shrink-0 object-contain sm:h-12 sm:w-12"
       />
       {!compact ? (
-        <span className="font-display text-2xl leading-none text-ink">
+        <span className="font-display text-3xl leading-none tracking-tight text-ink">
           EduMan<span className="text-accent">.</span>
         </span>
       ) : null}
