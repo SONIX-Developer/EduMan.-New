@@ -54,7 +54,7 @@ const roles = [
 export default function LandingPage() {
   return (
     <div className="min-h-dvh bg-canvas">
-      <header className="glass sticky top-0 z-30 rounded-none border-x-0 border-t-0">
+      <header className="glass sticky top-2 z-30 mx-2 mt-2 rounded-[2rem] sm:top-3 sm:mx-4 sm:mt-3">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             <Image

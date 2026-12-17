@@ -27,8 +27,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (context.memberships.length === 0) redirect("/onboarding");
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
-      <aside className="glass sticky top-0 hidden h-dvh flex-col rounded-none border-y-0 border-l-0 lg:flex">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[280px_1fr]">
+      <aside className="glass sticky top-3 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] flex-col rounded-[2rem] lg:flex">
         <div className="flex h-16 items-center border-b border-[color:var(--glass-line)] px-4">
           <BrandLogo />
         </div>
@@ -57,8 +57,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               </button>
             </form>
           ) : (
-            <div className="flex items-center gap-2.5 rounded-xl border border-[color:var(--glass-line)] bg-surface-2/70 px-3 py-2">
-              <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary-soft text-primary-deep">
+            <div className="flex items-center gap-2.5 rounded-2xl border border-[color:var(--glass-line)] bg-surface-2/60 px-3 py-2 backdrop-blur-xl">
+              <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary-soft text-primary-deep">
                 {logoSrc ? (
                   <Image src={logoSrc} alt="" width={36} height={36} className="h-full w-full object-cover" unoptimized />
                 ) : (
@@ -78,7 +78,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
 
         <div className="border-t border-[color:var(--glass-line)] p-3">
-          <div className="mb-2 flex items-center gap-2.5 rounded-xl px-1 py-1.5">
+                      <div className="mb-2 flex items-center gap-2.5 rounded-2xl px-1 py-1.5">
             <Avatar first={nameParts[0] ?? "?"} last={nameParts[1]} src={photoSrc} size="sm" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-ink">{context.user.name}</p>
@@ -93,8 +93,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </aside>
 
       <div className="flex min-h-dvh min-w-0 flex-col">
-        <header className="glass sticky top-0 z-30 rounded-none border-x-0 border-t-0">
-          <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
+        <header className="glass sticky top-0 z-30 sticky top-2 z-30 mx-2 rounded-[2rem] sm:top-3 sm:mx-4">
+          <div className="flex h-16 items-center gap-3 px-4 sm:px-5">
             <div className="flex min-w-0 items-center gap-2 lg:hidden">
               <MobileMenuButton items={items} />
               <BrandLogo />

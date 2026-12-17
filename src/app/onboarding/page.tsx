@@ -40,7 +40,7 @@ export default async function OnboardingPage({
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <header className="glass rounded-none border-x-0 border-t-0">
+      <header className="glass sticky top-2 z-30 mx-2 mt-2 rounded-[2rem] sm:top-3 sm:mx-4 sm:mt-3">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <Image src="/images/eduman-logo-symbol.png" alt="" width={48} height={48} className="h-11 w-11 object-contain" />

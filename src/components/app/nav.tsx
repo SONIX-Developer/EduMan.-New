@@ -23,14 +23,14 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`press group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium ${
+            className={`press group relative flex min-h-11 items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium ${
               active
-                ? "bg-primary-soft/90 text-primary-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]"
-                : "text-muted hover:bg-surface-2 hover:text-ink"
+                ? "bg-primary-soft/80 text-primary-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]"
+                : "text-muted hover:bg-surface-2/80 hover:text-ink"
             }`}
           >
             {active ? (
-              <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+              <span className="absolute left-1.5 top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-primary" />
             ) : null}
             <Icon name={item.icon} size={18} />
             {item.label}
@@ -50,25 +50,23 @@ export function BottomNav({ items }: { items: NavItem[] }) {
   return (
     <nav
       aria-label="Primary navigation"
-      className="bottom-nav fixed bottom-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-3xl lg:hidden"
+      className="bottom-nav fixed bottom-[calc(env(safe-area-inset-bottom,0px)+0.85rem)] left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-full lg:hidden"
     >
-      <ul className="flex items-stretch gap-0.5 p-1">
+      <ul className="flex items-stretch gap-1 p-1.5">
         {items.map((item) => {
           const active = isActive(pathname, item.href);
           return (
             <li key={item.href} className="min-w-0 flex-1">
-                    <Link
-        href={item.href}
-        aria-current={active ? "page" : undefined}
-        className={`press flex min-h-[3.25rem] flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-1.5 text-[0.6875rem] leading-none ${
-                  active ? "text-primary-deep" : "text-muted"
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`press flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1.5 text-[0.6875rem] leading-none ${
+                  active
+                    ? "bg-primary-soft/80 text-primary-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_8px_20px_-12px_rgba(14,70,92,0.45)]"
+                    : "text-muted"
                 }`}
               >
-                <span
-                  className={`grid h-7 w-12 place-items-center rounded-full ${
-                    active ? "bg-primary-soft" : ""
-                  }`}
-                >
+                <span className="grid h-6 w-10 place-items-center rounded-full">
                   <Icon name={item.icon} size={19} />
                 </span>
                 <span
@@ -106,7 +104,7 @@ export function MobileMenuButton({ items }: { items: NavItem[] }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="press grid h-11 w-11 place-items-center rounded-xl border border-[color:var(--glass-line)] bg-surface-2/70 text-ink"
+        className="press grid h-11 w-11 place-items-center rounded-full border border-[color:var(--glass-border)] bg-surface-2/60 text-ink backdrop-blur-xl"
         aria-label="Open menu"
         aria-haspopup="dialog"
       >
@@ -119,7 +117,7 @@ export function MobileMenuButton({ items }: { items: NavItem[] }) {
         onClick={(event) => {
           if (event.target === dialogRef.current) setOpen(false);
         }}
-        className="menu-sheet glass-strong fixed inset-x-0 top-0 m-0 w-full max-w-none rounded-b-3xl border-x-0 border-t-0 p-0 text-ink backdrop:bg-[#08161c]/45 backdrop:backdrop-blur-sm sm:top-5 sm:mx-auto sm:w-[calc(100%-2rem)] sm:max-w-md sm:rounded-3xl"
+        className="menu-sheet glass-strong fixed inset-x-0 top-0 m-0 w-full max-w-none rounded-b-[2rem] border-x-0 border-t-0 p-0 text-ink backdrop:bg-[#08161c]/40 backdrop:backdrop-blur-md sm:top-5 sm:mx-auto sm:w-[calc(100%-2rem)] sm:max-w-md sm:rounded-[2rem]"
         aria-label="All modules"
       >
         <div className="flex items-center justify-between border-b border-[color:var(--glass-line)] px-5 py-3.5">
@@ -142,8 +140,8 @@ export function MobileMenuButton({ items }: { items: NavItem[] }) {
                 href={item.href}
                 onClick={() => setOpen(false)}
                 aria-current={active ? "page" : undefined}
-                className={`press flex min-h-11 items-center gap-2.5 rounded-2xl px-3 py-3 text-sm font-medium ${
-                  active ? "bg-primary-soft text-primary-deep" : "text-muted hover:bg-surface-2"
+                className={`press flex min-h-11 items-center gap-2.5 rounded-2xl px-3.5 py-3 text-sm font-medium ${
+                  active ? "bg-primary-soft/80 text-primary-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]" : "text-muted hover:bg-surface-2/70"
                 }`}
               >
                 <Icon name={item.icon} size={18} />

@@ -53,7 +53,7 @@ export function CardHeader({
     <div className="flex items-start justify-between gap-3 border-b border-[color:var(--glass-line)] px-4 py-3.5 sm:px-5">
       <div className="flex min-w-0 items-start gap-3">
         {icon ? (
-          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-deep">
+          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-primary-soft/80 text-primary-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]">
             <Icon name={icon} size={18} />
           </span>
         ) : null}
@@ -95,7 +95,7 @@ export function StatCard({
           {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
         </div>
         {icon ? (
-          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tones[tone]}`}>
+          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] ${tones[tone]}`}>
             <Icon name={icon} size={20} />
           </span>
         ) : null}
@@ -117,7 +117,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-surface-2 text-muted">
+      <span className="grid h-12 w-12 place-items-center rounded-2xl border border-[color:var(--glass-line)] bg-surface-2/70 text-muted backdrop-blur-xl">
         <Icon name={icon} />
       </span>
       <h3 className="mt-3 text-sm font-semibold text-ink">{title}</h3>

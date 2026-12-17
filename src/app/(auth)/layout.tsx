@@ -49,7 +49,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </aside>
 
       <main className="flex flex-col">
-        <div className="glass flex items-center justify-between rounded-none border-x-0 border-t-0 px-5 py-4 lg:hidden">
+        <div className="glass mx-2 mt-2 flex items-center justify-between rounded-[2rem] px-4 py-3 lg:hidden">
           <Link href="/" className="flex items-center gap-2.5">
             <Image src="/images/eduman-logo-symbol.png" alt="" width={48} height={48} className="h-11 w-11 object-contain" />
             <span className="font-display text-3xl tracking-tight text-ink">EduMan.</span>
@@ -61,8 +61,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </Link>
           </div>
         </div>
-        <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
-          <div className="w-full max-w-md">{children}</div>
+        <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8">
+          <div className="glass fade-up w-full max-w-md rounded-[2rem] p-5 sm:p-7">{children}</div>
         </div>
       </main>
     </div>
