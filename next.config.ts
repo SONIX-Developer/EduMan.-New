@@ -26,9 +26,18 @@ const securityHeaders = [
   },
 ];
 
-const previewActionOrigins = process.env.SERVER_ACTION_ORIGINS?.split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+// Next compares allowed origins against the Origin host only (no scheme), so
+// these entries are hostnames. The preview proxies forward a different host
+// than the browser origin, which makes server actions fail without this list.
+const previewActionOrigins = [
+  "*.freebuff.site",
+  "*.agent37.app",
+  "localhost:3000",
+  "127.0.0.1:3000",
+  ...(process.env.SERVER_ACTION_ORIGINS?.split(",") ?? [])
+    .map((origin) => origin.trim().replace(/^https?:\/\//, ""))
+    .filter(Boolean),
+];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -40,9 +49,7 @@ const nextConfig: NextConfig = {
     // Keep recently visited pages in the client router cache so back and
     // repeat navigation feel instant.
     staleTimes: { dynamic: 30, static: 180 },
-    ...(previewActionOrigins?.length
-      ? { serverActions: { allowedOrigins: previewActionOrigins } }
-      : {}),
+    serverActions: { allowedOrigins: previewActionOrigins },
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

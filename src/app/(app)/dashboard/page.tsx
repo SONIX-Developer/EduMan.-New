@@ -673,7 +673,7 @@ async function ParentDashboard({ context }: { context: Context }) {
       />
 
       <div className="card overflow-hidden">
-        <div className="flex flex-col gap-4 bg-primary p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+        <div className="brand-panel flex flex-col gap-4 p-5 text-white sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <span className="grid h-14 w-14 place-items-center rounded-full bg-white/15 text-lg font-bold">
               {child.firstName.charAt(0)}

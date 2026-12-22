@@ -3,78 +3,76 @@
 @tailwind utilities;
 
 :root {
-  --color-primary: #17607a;
-  --color-primary-deep: #0e465c;
-  --color-primary-soft: #d5eaf1;
-  --color-accent: #2f7a58;
-  --color-accent-soft: #d8efe2;
-  --color-canvas: #edf6f9;
-  --color-surface: rgba(255, 255, 255, 0.58);
-  --color-surface-2: rgba(222, 240, 246, 0.5);
-  --color-border: rgba(23, 94, 120, 0.12);
-  --color-ink: #10262f;
-  --color-muted: #4e6a75;
+  --color-primary: #16657f;
+  --color-primary-deep: #0d4459;
+  --color-primary-soft: #d9ecf3;
+  --color-accent: #2b7d59;
+  --color-accent-soft: #dcf0e4;
+  --color-canvas: #f2f5f8;
+  --color-surface: rgba(255, 255, 255, 0.62);
+  --color-surface-2: rgba(235, 242, 247, 0.62);
+  --color-border: rgba(16, 40, 56, 0.08);
+  --color-ink: #101a22;
+  --color-muted: #5b6b77;
   --color-danger: #b42318;
   --color-warning: #b45309;
   --color-success: #1f7a4d;
 
-  --glass-bg: rgba(255, 255, 255, 0.44);
+  --glass-bg: rgba(255, 255, 255, 0.42);
   --glass-bg-strong: rgba(255, 255, 255, 0.8);
-  --glass-border: rgba(255, 255, 255, 0.72);
-  --glass-line: rgba(23, 94, 120, 0.1);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.28),
-    inset 1px 0 0 rgba(255, 255, 255, 0.35);
-  --glass-shadow: 0 24px 60px -28px rgba(14, 70, 92, 0.38), 0 4px 16px -6px rgba(14, 70, 92, 0.1);
-  --pop-shadow: 0 36px 90px -24px rgba(14, 70, 92, 0.46), 0 8px 24px -8px rgba(14, 70, 92, 0.16);
-  --card-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.42) 55%, rgba(255, 255, 255, 0.34) 100%);
-  --bottom-nav-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.46) 100%);
+  --glass-border: rgba(255, 255, 255, 0.66);
+  --glass-line: rgba(16, 40, 56, 0.07);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+  --glass-shadow: 0 20px 48px -30px rgba(13, 38, 54, 0.3), 0 2px 10px -4px rgba(13, 38, 54, 0.06);
+  --pop-shadow: 0 30px 70px -24px rgba(13, 38, 54, 0.32), 0 6px 20px -8px rgba(13, 38, 54, 0.1);
+  --card-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.32) 100%);
+  --bottom-nav-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.6) 100%);
   --btn-from: #1e6d86;
   --btn-to: #175e78;
   --veil-image:
-    radial-gradient(60rem 40rem at 8% -10%, rgba(84, 190, 222, 0.5) 0%, transparent 60%),
-    radial-gradient(52rem 38rem at 96% 4%, rgba(120, 214, 178, 0.45) 0%, transparent 58%),
-    radial-gradient(56rem 44rem at 50% 108%, rgba(132, 190, 246, 0.38) 0%, transparent 60%),
-    radial-gradient(40rem 34rem at 78% 62%, rgba(176, 160, 244, 0.22) 0%, transparent 65%),
-    linear-gradient(180deg, #f4fafc 0%, #eaf4f4 100%);
-  --brand-panel: linear-gradient(135deg, #154e63 0%, #1a6a70 55%, #2b7a5c 100%);
+    radial-gradient(42rem 34rem at 10% -10%, rgba(126, 186, 232, 0.7) 0%, transparent 62%),
+    radial-gradient(38rem 32rem at 94% 2%, rgba(140, 208, 182, 0.6) 0%, transparent 60%),
+    radial-gradient(36rem 30rem at 66% 26%, rgba(200, 186, 240, 0.55) 0%, transparent 64%),
+    radial-gradient(46rem 36rem at 50% 114%, rgba(142, 190, 232, 0.5) 0%, transparent 62%),
+    linear-gradient(180deg, #eff5fb 0%, #e3ecf4 100%);
+  --brand-panel: linear-gradient(140deg, #17586f 0%, #1a6a70 55%, #2b7a5c 100%);
   color-scheme: light;
 }
 
 .dark {
   --color-primary: #7cc8da;
   --color-primary-deep: #a9e0ee;
-  --color-primary-soft: rgba(124, 200, 218, 0.16);
+  --color-primary-soft: rgba(124, 200, 218, 0.15);
   --color-accent: #8fd8b2;
-  --color-accent-soft: rgba(143, 216, 178, 0.14);
-  --color-canvas: #081216;
-  --color-surface: rgba(17, 32, 39, 0.72);
-  --color-surface-2: rgba(30, 52, 62, 0.55);
-  --color-border: rgba(163, 210, 222, 0.14);
-  --color-ink: #e9f4f6;
-  --color-muted: #9db6bf;
+  --color-accent-soft: rgba(143, 216, 178, 0.13);
+  --color-canvas: #0a0d11;
+  --color-surface: rgba(26, 31, 38, 0.7);
+  --color-surface-2: rgba(36, 43, 52, 0.55);
+  --color-border: rgba(214, 232, 240, 0.1);
+  --color-ink: #ecf1f4;
+  --color-muted: #a2b0ba;
   --color-danger: #f98a80;
   --color-warning: #f6c468;
   --color-success: #7ee0ac;
 
-  --glass-bg: rgba(20, 38, 47, 0.46);
-  --glass-bg-strong: rgba(14, 28, 35, 0.8);
-  --glass-border: rgba(170, 220, 230, 0.18);
-  --glass-line: rgba(163, 210, 222, 0.14);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.04),
-    inset 1px 0 0 rgba(255, 255, 255, 0.06);
-  --glass-shadow: 0 28px 70px -28px rgba(0, 0, 0, 0.75), 0 4px 18px -6px rgba(0, 0, 0, 0.4);
-  --pop-shadow: 0 38px 96px -20px rgba(0, 0, 0, 0.8), 0 8px 26px -8px rgba(0, 0, 0, 0.45);
-  --card-bg: linear-gradient(155deg, rgba(32, 56, 67, 0.62) 0%, rgba(14, 30, 37, 0.46) 100%);
-  --bottom-nav-bg: linear-gradient(160deg, rgba(30, 52, 62, 0.76) 0%, rgba(12, 26, 32, 0.62) 100%);
+  --glass-bg: rgba(29, 35, 43, 0.55);
+  --glass-bg-strong: rgba(20, 24, 30, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-line: rgba(255, 255, 255, 0.08);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+  --glass-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.7), 0 3px 14px -6px rgba(0, 0, 0, 0.35);
+  --pop-shadow: 0 34px 80px -24px rgba(0, 0, 0, 0.75), 0 8px 24px -8px rgba(0, 0, 0, 0.4);
+  --card-bg: linear-gradient(168deg, rgba(36, 43, 52, 0.7) 0%, rgba(18, 22, 27, 0.58) 100%);
+  --bottom-nav-bg: linear-gradient(180deg, rgba(38, 45, 55, 0.78) 0%, rgba(18, 22, 27, 0.7) 100%);
   --btn-from: #23748a;
   --btn-to: #1a5a6c;
   --veil-image:
-    radial-gradient(60rem 40rem at 4% -10%, rgba(42, 140, 164, 0.46) 0%, transparent 60%),
-    radial-gradient(52rem 38rem at 102% 0%, rgba(46, 140, 104, 0.4) 0%, transparent 58%),
-    radial-gradient(56rem 44rem at 50% 112%, rgba(50, 104, 160, 0.38) 0%, transparent 60%),
-    radial-gradient(40rem 34rem at 80% 60%, rgba(108, 92, 190, 0.22) 0%, transparent 65%),
-    linear-gradient(180deg, #09161c 0%, #07141a 100%);
-  --brand-panel: linear-gradient(135deg, #0f3d4f 0%, #16565c 55%, #1f6149 100%);
+    radial-gradient(40rem 32rem at 8% -8%, rgba(48, 116, 148, 0.34) 0%, transparent 62%),
+    radial-gradient(36rem 30rem at 96% 4%, rgba(40, 122, 92, 0.26) 0%, transparent 60%),
+    radial-gradient(34rem 28rem at 62% 30%, rgba(86, 76, 150, 0.2) 0%, transparent 64%),
+    radial-gradient(44rem 34rem at 50% 112%, rgba(40, 84, 128, 0.28) 0%, transparent 62%),
+    linear-gradient(180deg, #0c1014 0%, #080b0e 100%);
+  --brand-panel: linear-gradient(140deg, #0f3d4f 0%, #16565c 55%, #1f6149 100%);
   color-scheme: dark;
 }
 
@@ -113,16 +111,16 @@ body {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-highlight), var(--glass-shadow);
-    -webkit-backdrop-filter: blur(36px) saturate(190%);
-    backdrop-filter: blur(36px) saturate(190%);
+    -webkit-backdrop-filter: blur(32px) saturate(175%);
+    backdrop-filter: blur(32px) saturate(175%);
   }
 
   .glass-strong {
     background: var(--glass-bg-strong);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-highlight), var(--pop-shadow);
-    -webkit-backdrop-filter: blur(44px) saturate(200%);
-    backdrop-filter: blur(44px) saturate(200%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    backdrop-filter: blur(40px) saturate(180%);
   }
 
   .glass-line {
@@ -132,9 +130,9 @@ body {
   .bottom-nav {
     background: var(--bottom-nav-bg);
     border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-highlight), 0 28px 64px -22px rgba(10, 55, 74, 0.46), 0 6px 18px -8px rgba(10, 55, 74, 0.22);
-    -webkit-backdrop-filter: blur(44px) saturate(200%);
-    backdrop-filter: blur(44px) saturate(200%);
+    box-shadow: var(--glass-highlight), 0 22px 50px -26px rgba(13, 38, 54, 0.34), 0 4px 14px -8px rgba(13, 38, 54, 0.12);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    backdrop-filter: blur(40px) saturate(180%);
   }
 
   .dark .bottom-nav {
@@ -156,10 +154,11 @@ body {
   }
 
   .card {
-    border-radius: 2rem;
+    min-width: 0;
+    border-radius: 1.75rem;
     background: var(--card-bg);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-highlight), var(--glass-shadow);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 0 0 1px rgba(16, 40, 56, 0.035), var(--glass-highlight), var(--glass-shadow);
     -webkit-backdrop-filter: blur(34px) saturate(185%);
     backdrop-filter: blur(34px) saturate(185%);
     transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms ease,
@@ -518,6 +517,8 @@ body {
   display: flex;
   min-height: 2.75rem;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
   gap: 0.65rem;
   border-radius: 999rem;

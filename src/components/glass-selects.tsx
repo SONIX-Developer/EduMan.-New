@@ -293,6 +293,15 @@ export function GlassSelects() {
       }
     }
 
+    // Upgrade after hydration finishes. Mutating the DOM during hydration
+    // makes React throw a hydration mismatch and rebuild the tree.
+    let started = false;
+    const startTimer = window.setTimeout(() => {
+      if (!started) return;
+      observer.observe(document.body, { childList: true, subtree: true });
+      scan();
+    }, 400);
+
     // Scan on DOM changes, but disconnect while scanning so our own trigger
     // updates cannot schedule another scan in a loop.
     let scanQueued = false;
@@ -305,19 +314,21 @@ export function GlassSelects() {
         try {
           scan();
         } finally {
-          observer.observe(document.body, { childList: true, subtree: true });
+          if (started) observer.observe(document.body, { childList: true, subtree: true });
         }
       });
     });
-    observer.observe(document.body, { childList: true, subtree: true });
+    started = true;
     document.addEventListener("click", onDocumentClick, true);
     document.addEventListener("keydown", onKeyDown);
     const onViewportChange = () => closePopover();
     window.addEventListener("resize", onViewportChange);
     window.addEventListener("scroll", onViewportChange, true);
-    scan();
+    if (document.readyState === "complete") window.setTimeout(scan, 200);
+    else window.addEventListener("load", () => window.setTimeout(scan, 200), { once: true });
 
     return () => {
+      window.clearTimeout(startTimer);
       observer.disconnect();
       document.removeEventListener("click", onDocumentClick, true);
       document.removeEventListener("keydown", onKeyDown);
