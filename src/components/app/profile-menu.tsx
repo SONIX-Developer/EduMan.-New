@@ -164,7 +164,7 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
           setFeedback(null);
           setOpen(true);
         }}
-        className="press group flex min-h-11 min-w-11 items-center justify-center rounded-full p-0.5 hover:bg-surface-2"
+        className="press glass-control group p-0.5"
         aria-label="Open your profile"
         aria-haspopup="dialog"
         title="Your profile"

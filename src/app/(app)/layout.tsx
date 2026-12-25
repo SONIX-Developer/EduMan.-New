@@ -57,7 +57,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               </button>
             </form>
           ) : (
-            <div className="flex items-center gap-2.5 rounded-2xl border border-[color:var(--glass-line)] bg-surface-2/60 px-3 py-2 backdrop-blur-xl">
+            <div className="glass-pill w-full justify-start gap-2.5 rounded-2xl px-3 py-2 text-left">
               <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary-soft text-primary-deep">
                 {logoSrc ? (
                   <Image src={logoSrc} alt="" width={36} height={36} className="h-full w-full object-cover" unoptimized />
@@ -67,7 +67,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               </span>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-ink">{context.organisation.name}</p>
-                <p className="mt-0.5 font-mono text-[11px] text-muted">{context.organisation.code}</p>
+                <p className="mt-0.5 font-mono text-[11px] font-normal text-muted">{context.organisation.code}</p>
               </div>
             </div>
           )}
@@ -93,7 +93,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </aside>
 
       <div className="flex min-h-dvh min-w-0 flex-col">
-        <header className="glass sticky top-0 z-30 sticky top-2 z-30 mx-2 rounded-[2rem] sm:top-3 sm:mx-4">
+        <header className="glass sticky top-2 z-30 mx-2 rounded-[2rem] sm:top-3 sm:mx-4">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-5">
             <div className="flex min-w-0 items-center gap-2 lg:hidden">
               <MobileMenuButton items={items} />
@@ -118,7 +118,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
 
             <div className="hidden sm:block">
-              <span className="rounded-full border border-[color:var(--glass-line)] bg-surface-2 px-3 py-1 text-xs font-semibold text-muted">
+              <span className="glass-pill">
                 {activeSession}–{String(activeSession + 1).slice(2)}
               </span>
             </div>
@@ -126,8 +126,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <div className="flex items-center gap-1.5">
               <Link
                 href="/circulars"
-                className="btn-ghost h-11 w-11 justify-center rounded-full p-0"
-                              aria-label="Circulars and announcements"
+                className="press glass-control text-muted hover:text-ink"
+                aria-label="Circulars and announcements"
                 title="Circulars"
               >
                 <Icon name="bell" size={19} />
@@ -174,7 +174,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
 
           {context.role === "parent" && context.children.length > 1 ? (
-            <div className="border-t border-[color:var(--glass-line)] bg-surface-2/60 px-4 py-2 sm:px-6">
+            <div className="border-t border-[color:var(--glass-line)] px-4 py-2 sm:px-6">
               <form action={switchChild} className="flex items-center gap-2">
                 <Icon name="baby" size={16} className="shrink-0 text-muted" />
                 <label htmlFor="active-child" className="shrink-0 text-xs font-medium text-muted">

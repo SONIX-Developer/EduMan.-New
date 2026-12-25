@@ -47,27 +47,65 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
  */
 export function BottomNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  const listRef = useRef<HTMLUListElement>(null);
+  const [lens, setLens] = useState<{ left: number; width: number } | null>(null);
+  const activeIndex = items.findIndex((item) => isActive(pathname, item.href));
+
+  // Measure the active tab so the glass lens sits exactly under it.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    let frame = 0;
+    const measure = () => {
+      const nodes = list.querySelectorAll<HTMLElement>("[data-nav-key]");
+      const node = activeIndex >= 0 ? nodes[activeIndex] : undefined;
+      if (!node) {
+        setLens(null);
+        return;
+      }
+      setLens({ left: node.offsetLeft, width: node.offsetWidth });
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    measure();
+    const observer = new ResizeObserver(schedule);
+    observer.observe(list);
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", schedule);
+    };
+  }, [activeIndex]);
+
   return (
     <nav
       aria-label="Primary navigation"
       className="bottom-nav fixed bottom-[calc(env(safe-area-inset-bottom,0px)+0.85rem)] left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-full lg:hidden"
     >
-      <ul className="flex items-stretch gap-1 p-1.5">
+      <ul ref={listRef} className="relative flex items-stretch gap-1 p-1.5">
+        {lens ? (
+          <span
+            aria-hidden="true"
+            className="nav-lens"
+            style={{ left: `${lens.left}px`, width: `${lens.width}px` }}
+          />
+        ) : null}
         {items.map((item) => {
           const active = isActive(pathname, item.href);
           return (
-            <li key={item.href} className="min-w-0 flex-1">
+            <li key={item.href} data-nav-key className="min-w-0 flex-1">
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`press flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1.5 text-[0.6875rem] leading-none ${
-                  active
-                    ? "bg-primary-soft/80 text-primary-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_8px_20px_-12px_rgba(14,70,92,0.45)]"
-                    : "text-muted"
+                className={`press relative z-10 flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1.5 text-[0.6875rem] leading-none ${
+                  active ? "text-primary-deep" : "text-muted"
                 }`}
               >
                 <span className="grid h-6 w-10 place-items-center rounded-full">
-                  <Icon name={item.icon} size={19} />
+                  <Icon name={item.icon} size={active ? 20 : 19} />
                 </span>
                 <span
                   className={`w-full truncate text-center ${active ? "font-semibold" : "font-medium"}`}
@@ -104,7 +142,7 @@ export function MobileMenuButton({ items }: { items: NavItem[] }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="press grid h-11 w-11 place-items-center rounded-full border border-[color:var(--glass-border)] bg-surface-2/60 text-ink backdrop-blur-xl"
+        className="press glass-control text-ink"
         aria-label="Open menu"
         aria-haspopup="dialog"
       >

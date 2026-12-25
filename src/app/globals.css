@@ -23,10 +23,15 @@
   --glass-border: rgba(255, 255, 255, 0.66);
   --glass-line: rgba(16, 40, 56, 0.07);
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.32),
+    inset 1px 0 0 rgba(255, 255, 255, 0.46), inset -1px 0 0 rgba(255, 255, 255, 0.46);
+  --nav-lens-bg: linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.76) 100%);
+  --nav-lens-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(255, 255, 255, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.9), 0 8px 18px -10px rgba(13, 38, 54, 0.5);
   --glass-shadow: 0 20px 48px -30px rgba(13, 38, 54, 0.3), 0 2px 10px -4px rgba(13, 38, 54, 0.06);
   --pop-shadow: 0 30px 70px -24px rgba(13, 38, 54, 0.32), 0 6px 20px -8px rgba(13, 38, 54, 0.1);
   --card-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.32) 100%);
-  --bottom-nav-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.6) 100%);
+  --bottom-nav-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.44) 100%);
   --btn-from: #1e6d86;
   --btn-to: #175e78;
   --veil-image:
@@ -60,6 +65,11 @@
   --glass-border: rgba(255, 255, 255, 0.12);
   --glass-line: rgba(255, 255, 255, 0.08);
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    inset 1px 0 0 rgba(255, 255, 255, 0.08), inset -1px 0 0 rgba(255, 255, 255, 0.08);
+  --nav-lens-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.1) 100%);
+  --nav-lens-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.14), 0 8px 18px -10px rgba(0, 0, 0, 0.7);
   --glass-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.7), 0 3px 14px -6px rgba(0, 0, 0, 0.35);
   --pop-shadow: 0 34px 80px -24px rgba(0, 0, 0, 0.75), 0 8px 24px -8px rgba(0, 0, 0, 0.4);
   --card-bg: linear-gradient(168deg, rgba(36, 43, 52, 0.7) 0%, rgba(18, 22, 27, 0.58) 100%);
@@ -110,7 +120,7 @@ body {
   .glass {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-highlight), var(--glass-shadow);
+    box-shadow: var(--glass-rim), var(--glass-shadow);
     -webkit-backdrop-filter: blur(32px) saturate(175%);
     backdrop-filter: blur(32px) saturate(175%);
   }
@@ -118,9 +128,50 @@ body {
   .glass-strong {
     background: var(--glass-bg-strong);
     border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-highlight), var(--pop-shadow);
+    box-shadow: var(--glass-rim), var(--pop-shadow);
     -webkit-backdrop-filter: blur(40px) saturate(180%);
     backdrop-filter: blur(40px) saturate(180%);
+  }
+
+  /* Round glass control: the functional layer of a bar or header. */
+  .glass-control {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999rem;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    box-shadow: var(--glass-rim), 0 6px 16px -10px rgba(13, 38, 54, 0.34);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    backdrop-filter: blur(26px) saturate(185%);
+    color: var(--color-ink);
+  }
+
+  .glass-control:hover {
+    background: var(--glass-bg-strong);
+  }
+
+  .glass-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 999rem;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    box-shadow: var(--glass-rim);
+    padding: 0.25rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-muted);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+
+  .dark .glass-control {
+    box-shadow: var(--glass-rim), 0 8px 20px -12px rgba(0, 0, 0, 0.75);
   }
 
   .glass-line {
@@ -130,21 +181,59 @@ body {
   .bottom-nav {
     background: var(--bottom-nav-bg);
     border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-highlight), 0 22px 50px -26px rgba(13, 38, 54, 0.34), 0 4px 14px -8px rgba(13, 38, 54, 0.12);
+    box-shadow: var(--glass-rim), 0 22px 50px -26px rgba(13, 38, 54, 0.34), 0 4px 14px -8px rgba(13, 38, 54, 0.12);
     -webkit-backdrop-filter: blur(40px) saturate(180%);
     backdrop-filter: blur(40px) saturate(180%);
+    isolation: isolate;
+  }
+
+  /* Specular sheen: light catching the top of the bar. */
+  .bottom-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 46%);
+    pointer-events: none;
+  }
+
+  .dark .bottom-nav::before {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 46%);
+  }
+
+  /* The selected tab: a glass lens that glides between items. */
+  .nav-lens {
+    position: absolute;
+    top: 0.375rem;
+    bottom: 0.375rem;
+    z-index: 0;
+    border-radius: 999rem;
+    background: var(--nav-lens-bg);
+    box-shadow: var(--nav-lens-shadow);
+    pointer-events: none;
+    transition: left 400ms cubic-bezier(0.32, 0.72, 0, 1), width 400ms cubic-bezier(0.32, 0.72, 0, 1),
+      opacity 180ms ease;
+  }
+
+  .nav-lens::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.6) 0%, transparent 70%);
   }
 
   .dark .bottom-nav {
     box-shadow: var(--glass-highlight), 0 30px 70px -22px rgba(0, 0, 0, 0.7), 0 6px 20px rgba(0, 0, 0, 0.35);
   }
 
-  .menu-sheet[open] {
+  dialog.menu-sheet[open] {
     animation: menu-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
     transform-origin: top left;
   }
 
-  .menu-sheet:not([open]) {
+  dialog.menu-sheet:not([open]) {
     display: none;
   }
 
@@ -158,7 +247,7 @@ body {
     border-radius: 1.75rem;
     background: var(--card-bg);
     border: 1px solid rgba(255, 255, 255, 0.75);
-    box-shadow: 0 0 0 1px rgba(16, 40, 56, 0.035), var(--glass-highlight), var(--glass-shadow);
+    box-shadow: 0 0 0 1px rgba(16, 40, 56, 0.035), var(--glass-rim), var(--glass-shadow);
     -webkit-backdrop-filter: blur(34px) saturate(185%);
     backdrop-filter: blur(34px) saturate(185%);
     transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms ease,
@@ -176,7 +265,7 @@ body {
 
   .card-hover:hover {
     transform: translateY(-0.125rem);
-    box-shadow: var(--glass-highlight), var(--pop-shadow);
+    box-shadow: var(--glass-rim), var(--pop-shadow);
   }
 
   .dark .card-hover:hover,
@@ -470,6 +559,8 @@ body {
 @media (prefers-reduced-transparency: reduce) {
   .glass,
   .glass-strong,
+  .glass-control,
+  .glass-pill,
   .card,
   .bottom-nav,
   .btn-secondary,
@@ -479,16 +570,23 @@ body {
   }
   .glass,
   .glass-strong,
+  .glass-control,
+  .glass-pill,
   .card,
   .bottom-nav,
   .btn-secondary {
     background: var(--color-canvas);
+  }
+  .nav-lens {
+    background: var(--color-primary-soft);
   }
 }
 
 @media (prefers-contrast: more) {
   .glass,
   .glass-strong,
+  .glass-control,
+  .glass-pill,
   .bottom-nav,
   .card,
   .btn-secondary,
@@ -524,7 +622,7 @@ body {
   border-radius: 999rem;
   border: 1px solid var(--glass-border);
   background: var(--glass-bg);
-  box-shadow: var(--glass-highlight), 0 6px 16px -10px rgba(14, 70, 92, 0.35);
+  box-shadow: var(--glass-rim), 0 6px 16px -10px rgba(14, 70, 92, 0.35);
   -webkit-backdrop-filter: blur(26px) saturate(185%);
   backdrop-filter: blur(26px) saturate(185%);
   padding: 0.5rem 0.75rem;
@@ -543,7 +641,7 @@ body {
 
 .eduman-select-trigger:hover {
   border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
-  box-shadow: var(--glass-highlight), 0 10px 24px -14px rgba(14, 70, 92, 0.45);
+  box-shadow: var(--glass-rim), 0 10px 24px -14px rgba(14, 70, 92, 0.45);
 }
 
 .eduman-select-trigger:active {
@@ -717,7 +815,7 @@ body {
   border-radius: 999rem;
   border: 1px solid var(--glass-border);
   background: var(--glass-bg);
-  box-shadow: var(--glass-highlight), 0 4px 12px -8px rgba(14, 70, 92, 0.28);
+  box-shadow: var(--glass-rim), 0 4px 12px -8px rgba(14, 70, 92, 0.28);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   backdrop-filter: blur(16px) saturate(160%);
   padding: 0 0.75rem;
