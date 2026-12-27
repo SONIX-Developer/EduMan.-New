@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { and, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { PageAlerts } from "@/components/app/page-alerts";
+import { SearchField } from "@/components/app/search-field";
 import { Icon } from "@/components/icons";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
 import { teacherBatchIds, teacherStudents } from "@/lib/access";
@@ -249,7 +250,14 @@ export default async function SearchPage({
         <form className="flex flex-wrap items-end gap-2 p-4">
           <div className="min-w-56 flex-1">
             <label htmlFor="global-search" className="label">Keywords</label>
-            <input id="global-search" name="q" defaultValue={q} className="input" placeholder="Name, UID, batch, title…" autoFocus />
+            <SearchField
+              id="global-search"
+              name="q"
+              defaultValue={q}
+              label="Keywords"
+              placeholder="Name, UID, batch, title…"
+              autoFocus
+            />
           </div>
           <button type="submit" className="btn-primary">Search</button>
         </form>

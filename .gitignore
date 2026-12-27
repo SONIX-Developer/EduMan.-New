@@ -16,6 +16,8 @@ next-env.d.ts
 # database / local runtime data
 .data/
 .local-db/
+backups/
+*.dump
 drizzle/meta/_journal.json.bak
 
 # testing

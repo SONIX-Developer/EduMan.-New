@@ -1,5 +1,8 @@
 import { getAppContext } from "@/lib/session";
+import { csvResponse, textResponse } from "@/lib/api-response";
 import { getDb } from "@/lib/db";
+import { logInfo, requestId } from "@/lib/log";
+import { rateLimit } from "@/lib/rate-limit";
 import {
   attendanceRecords,
   attendanceRegisters,
@@ -26,24 +29,23 @@ function safeDate(value: string | null, fallback: string): string {
   return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : fallback;
 }
 
-function csvResponse(filename: string, body: string): Response {
-  return new Response(body, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${filename}"`,
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
-}
-
 export async function GET(request: Request, { params }: { params: Promise<{ kind: string }> }) {
+  const reqId = requestId(request);
   const context = await getAppContext();
-  if (!context) return new Response("Sign in required.", { status: 401 });
-  if (context.role !== "owner") return new Response("Not allowed.", { status: 403 });
+  if (!context) return textResponse("Sign in required.", 401, reqId);
+  if (context.role !== "owner") return textResponse("Not allowed.", 403, reqId);
+
+  // A large export is expensive: cap how often one account can ask for it.
+  const limit = await rateLimit(`reports:${context.user.id}`, 30, 10 * 60);
+  if (!limit.allowed) {
+    return textResponse("Too many exports. Try again in a few minutes.", 429, reqId, {
+      "Retry-After": String(limit.retryAfterSeconds),
+    });
+  }
 
   const { kind } = await params;
-  if (!KINDS.includes(kind as Kind)) return new Response("Unknown report.", { status: 404 });
+  if (!KINDS.includes(kind as Kind)) return textResponse("Unknown report.", 404, reqId);
+  logInfo("report.export", { requestId: reqId, kind });
 
   const url = new URL(request.url);
   const month = currentMonthRange();
@@ -51,7 +53,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
   const to = safeDate(url.searchParams.get("to"), month.end);
   const db = getDb();
   const orgId = context.organisation.id;
+  // Fees and attendance use the requested range; the other reports cover
+  // everything, so their file name carries the export date only.
   const stamp = `${from}_to_${to}`;
+  const today = new Date().toISOString().slice(0, 10);
+  const csv = (filename: string, body: string) => csvResponse(filename, body, reqId);
 
   if (kind === "students") {
     const rows = await db
@@ -63,7 +69,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
         status: students.status,
         guardianPhone: students.guardianPhone,
         guardianEmail: students.guardianEmail,
-        batchName: batches.name,
+        batchNames: sql<string | null>`string_agg(distinct ${batches.name}, ', ')`,
         createdAt: students.createdAt,
       })
       .from(students)
@@ -73,10 +79,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
       )
       .leftJoin(batches, eq(batches.id, enrolments.batchId))
       .where(eq(students.organisationId, orgId))
-      .orderBy(asc(students.firstName), asc(students.lastName));
+      .groupBy(students.id)
+      .orderBy(asc(students.firstName), asc(students.lastName), asc(students.uid));
 
-    return csvResponse(
-      `students_${stamp}.csv`,
+    return csv(
+      `students_${today}.csv`,
       toCsv(
         ["UID", "First name", "Last name", "Admission no", "Batch", "Status", "Guardian phone", "Guardian email", "Joined"],
         rows.map((row) => [
@@ -84,7 +91,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
           row.firstName,
           row.lastName,
           row.admissionNo,
-          row.batchName,
+          row.batchNames,
           row.status,
           row.guardianPhone,
           row.guardianEmail,
@@ -118,7 +125,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
       )
       .orderBy(asc(payments.paidAt), asc(payments.receiptNo));
 
-    return csvResponse(
+    return csv(
       `fees_${stamp}.csv`,
       toCsv(
         ["Receipt", "Paid on", "Student UID", "Student", "Amount (INR)", "Method", "Reference", "Status"],
@@ -160,7 +167,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
       .groupBy(batches.name)
       .orderBy(asc(batches.name));
 
-    return csvResponse(
+    return csv(
       `attendance_${stamp}.csv`,
       toCsv(
         ["Batch", "Marked", "Present", "Late", "Absent", "Holiday"],
@@ -198,8 +205,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
       .where(eq(marks.organisationId, orgId))
       .orderBy(asc(exams.name), asc(students.firstName), asc(subjects.name));
 
-    return csvResponse(
-      `exam_results_${stamp}.csv`,
+    return csv(
+      `exam_results_${today}.csv`,
       toCsv(
         ["Exam", "Batch", "Student UID", "Student", "Subject", "Marks", "Max", "Pass marks", "Result"],
         rows.map((row) => [
@@ -230,8 +237,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
     .where(eq(memberships.organisationId, orgId))
     .orderBy(asc(user.name));
 
-  return csvResponse(
-    `staff_${stamp}.csv`,
+  return csv(
+    `staff_${today}.csv`,
     toCsv(
       ["Name", "Email", "Role", "Active", "Joined"],
       rows.map((row) => [row.name, row.email, row.role, row.active ? "Yes" : "No", formatDate(row.createdAt)]),

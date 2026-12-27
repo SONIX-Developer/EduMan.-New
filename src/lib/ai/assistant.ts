@@ -7,6 +7,8 @@
  * ------------------------------------------------------------------------- */
 
 import type { Role } from "../permissions";
+import { fetchWithPolicy } from "../http";
+import { logInfo, logWarn } from "../log";
 
 export type RoleId = Role;
 
@@ -59,37 +61,49 @@ async function callArk(
     return buildLocalAnswer(prompt, context);
   }
 
+  const startedAt = Date.now();
   try {
-    const response = await fetch("https://ark.byteplus.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${ARK_API_KEY}`,
-        "Content-Type": "application/json",
+    const response = await fetchWithPolicy(
+      "https://ark.byteplus.com/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${ARK_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: ARK_MODEL_ID,
+          messages: [
+            { role: "system", content: getRolePrompt(role) },
+            {
+              role: "user",
+              content: `Institute: ${context.instituteName}\nQuestion: ${prompt}\nAvailable records:\n${context.facts.join("\n")}`,
+            },
+          ],
+          temperature: 0.2,
+          max_tokens: 500,
+        }),
       },
-      body: JSON.stringify({
-        model: ARK_MODEL_ID,
-        messages: [
-          { role: "system", content: getRolePrompt(role) },
-          {
-            role: "user",
-            content: `Institute: ${context.instituteName}\nQuestion: ${prompt}\nAvailable records:\n${context.facts.join("\n")}`,
-          },
-        ],
-        temperature: 0.2,
-        max_tokens: 500,
-      }),
-    });
+      // One attempt only: a retried completion is billed twice.
+      { label: "ark", timeoutMs: 15_000, retries: 0 },
+    );
 
     if (!response.ok) {
       const errTxt = await response.text();
-      throw new Error(`Ark API ${response.status}: ${errTxt}`);
+      throw new Error(`Ark API ${response.status}: ${errTxt.slice(0, 200)}`);
     }
 
     const data = await response.json();
+    logInfo("ai.answer", { provider: "ark", role, durationMs: Date.now() - startedAt });
     return data.choices?.[0]?.message?.content ?? "No response from AI.";
   } catch (error) {
     // Fallback to the scoped local answer if Ark call fails
-    console.error("AI Assistant Ark error:", error);
+    logWarn("ai.fallback", {
+      provider: "ark",
+      role,
+      durationMs: Date.now() - startedAt,
+      error: error instanceof Error ? error.message : "unknown",
+    });
     return buildLocalAnswer(prompt, context);
   }
 }

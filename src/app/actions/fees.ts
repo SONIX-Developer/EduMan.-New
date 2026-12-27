@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, gte } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -245,8 +245,32 @@ export async function recordPayment(formData: FormData) {
 
   const paymentId = newId();
   let receiptNo = "";
+  let duplicateId: string | null = null;
   try {
     await db.transaction(async (tx) => {
+      // Idempotency: a double tap or a retried submit must not create a second
+      // receipt. The same staff member, amount, date and method within two
+      // minutes is treated as the same payment.
+      const [recent] = await tx
+        .select({ id: payments.id })
+        .from(payments)
+        .where(
+          and(
+            eq(payments.organisationId, context.organisation.id),
+            eq(payments.studentId, studentId),
+            eq(payments.amountPaise, amountPaise),
+            eq(payments.method, method as "cash" | "upi" | "bank_transfer" | "cheque"),
+            eq(payments.paidAt, paidAt),
+            eq(payments.createdBy, context.membership.id),
+            gte(payments.createdAt, new Date(Date.now() - 2 * 60 * 1000)),
+          ),
+        )
+        .limit(1);
+      if (recent) {
+        duplicateId = recent.id;
+        return;
+      }
+
       const year = new Date(paidAt).getFullYear();
       receiptNo = await nextReceiptNo(context.organisation.id, year, tx);
       await tx.insert(payments).values({
@@ -266,6 +290,10 @@ export async function recordPayment(formData: FormData) {
   } catch (error) {
     console.error("Record payment failed", error instanceof Error ? error.message : "unknown");
     back(`/fees/student/${studentId}`, "error", "Could not record the payment. Try again.");
+  }
+
+  if (duplicateId) {
+    redirect(`/fees/receipt/${duplicateId}?ok=${encodeURIComponent("This payment was already recorded.")}`);
   }
 
   await recordAudit({

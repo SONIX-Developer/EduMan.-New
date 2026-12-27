@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, gte } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { recordAudit } from "@/lib/audit";
@@ -77,6 +77,24 @@ export async function createStudent(formData: FormData) {
   const db = getDb();
   const session = await getActiveSession(context.organisation.id);
   if (!session) back("/students/new", "error", "Create an academic session first.");
+
+  // Idempotency: a double submit must not add the same child twice.
+  const [duplicate] = await db
+    .select({ id: students.id, uid: students.uid })
+    .from(students)
+    .where(
+      and(
+        eq(students.organisationId, context.organisation.id),
+        eq(students.firstName, parsed.data.firstName),
+        eq(students.lastName, parsed.data.lastName),
+        eq(students.guardianEmail, parsed.data.guardianEmail),
+        gte(students.createdAt, new Date(Date.now() - 5 * 60 * 1000)),
+      ),
+    )
+    .limit(1);
+  if (duplicate) {
+    redirect(`/students/${duplicate.id}?ok=${encodeURIComponent(`Student ${duplicate.uid} was already added.`)}`);
+  }
 
   const studentId = newId();
   let uid = "";

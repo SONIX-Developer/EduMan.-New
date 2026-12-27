@@ -1,3 +1,6 @@
+import { fetchWithPolicy } from "./http";
+import { logError, logInfo, logWarn } from "./log";
+
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
 function escapeHtml(value: string): string {
@@ -55,39 +58,51 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
   const apiKey = process.env.RESEND_API_KEY;
 
   if (!apiKey) {
-    console.info(
-      `[email:dev] to=${input.to} subject="${input.subject}" (no RESEND_API_KEY configured)`,
-    );
-    console.info(`[email:dev] body=${input.text ?? input.html.replace(/<[^>]+>/g, " ").slice(0, 2000)}`);
+    logInfo("email.dev", {
+      to: input.to,
+      subject: input.subject,
+      body: input.text ?? input.html.replace(/<[^>]+>/g, " ").slice(0, 500),
+    });
     return { ok: true, dev: true };
   }
 
   const from = process.env.RESEND_FROM ?? "EduMan <noreply@example.com>";
 
+  const startedAt = Date.now();
   try {
-    const response = await fetch(RESEND_ENDPOINT, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
+    const response = await fetchWithPolicy(
+      RESEND_ENDPOINT,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from,
+          to: [input.to],
+          subject: input.subject,
+          html: input.html,
+          text: input.text,
+        }),
       },
-      body: JSON.stringify({
-        from,
-        to: [input.to],
-        subject: input.subject,
-        html: input.html,
-        text: input.text,
-      }),
-    });
+      // A POST is not retried: a retry could send the same mail twice.
+      { label: "resend", timeoutMs: 10_000, retries: 0 },
+    );
 
+    const durationMs = Date.now() - startedAt;
     if (!response.ok) {
       const detail = await response.text();
-      console.error("Resend delivery failed", response.status, detail.slice(0, 300));
+      logError("email.failed", { status: response.status, durationMs, detail: detail.slice(0, 200) });
       return { ok: false, dev: false, error: "Email delivery failed" };
     }
+    logInfo("email.sent", { durationMs });
     return { ok: true, dev: false };
   } catch (error) {
-    console.error("Resend request error", error instanceof Error ? error.message : "unknown");
+    logWarn("email.unreachable", {
+      durationMs: Date.now() - startedAt,
+      error: error instanceof Error ? error.message : "unknown",
+    });
     return { ok: false, dev: false, error: "Email provider unreachable" };
   }
 }

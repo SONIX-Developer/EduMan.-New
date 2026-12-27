@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "./db";
 import { attachments, objectBlobs } from "./db/schema";
 import { newId } from "./ids";
+import { logError } from "./log";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -104,6 +105,7 @@ async function s3Put(key: string, bytes: Uint8Array, contentType: string) {
     method: "PUT",
     body: bytes as unknown as BodyInit,
     headers: { "Content-Type": contentType },
+    signal: AbortSignal.timeout(15_000),
   });
   if (!response.ok) throw new Error(`R2 upload failed (${response.status})`);
 }
@@ -116,7 +118,7 @@ async function s3Get(key: string): Promise<Uint8Array> {
     region: "auto",
   });
   const url = `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${process.env.R2_BUCKET}/${key}`;
-  const response = await client.fetch(url, { method: "GET" });
+  const response = await client.fetch(url, { method: "GET", signal: AbortSignal.timeout(15_000) });
   if (!response.ok) throw new Error(`R2 download failed (${response.status})`);
   return new Uint8Array(await response.arrayBuffer());
 }
@@ -152,7 +154,7 @@ export async function saveAttachment(input: {
       });
     }
   } catch (error) {
-    console.error("Attachment storage failed", error instanceof Error ? error.message : "unknown");
+    logError("storage.write_failed", { error: error instanceof Error ? error.message : "unknown" });
     return { ok: false, error: "Could not store the file. Try again." };
   }
 
@@ -226,7 +228,7 @@ export async function readAttachment(
       bytes: new Uint8Array(Buffer.from(blob.data, "base64")),
     };
   } catch (error) {
-    console.error("Attachment read failed", error instanceof Error ? error.message : "unknown");
+    logError("storage.read_failed", { error: error instanceof Error ? error.message : "unknown" });
     return null;
   }
 }

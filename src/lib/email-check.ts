@@ -1,3 +1,5 @@
+import { fetchWithPolicy } from "./http";
+
 /**
  * Checks that an email address is well formed and that its domain can
  * receive mail. Uses DNS-over-HTTPS so it works in Node.js and in Cloudflare
@@ -26,9 +28,10 @@ async function domainHasMx(domain: string): Promise<boolean> {
 
   async function lookup(type: "MX" | "A"): Promise<boolean> {
     try {
-      const response = await fetch(
+      const response = await fetchWithPolicy(
         `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${type}`,
         { headers: { accept: "application/dns-json" } },
+        { label: "dns", timeoutMs: 3_000, retries: 1, backoffMs: 150 },
       );
       if (!response.ok) return false;
       const data = (await response.json()) as { Answer?: Array<{ type?: number; data?: string }> };

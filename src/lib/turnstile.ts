@@ -1,3 +1,6 @@
+import { fetchWithPolicy } from "./http";
+import { logWarn } from "./log";
+
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 export type TurnstileResult = { ok: boolean; skipped: boolean; error?: string };
@@ -24,7 +27,13 @@ export async function verifyTurnstile(
   if (remoteIp) body.set("remoteip", remoteIp);
 
   try {
-    const response = await fetch(SITEVERIFY, { method: "POST", body });
+    // Captcha verification is idempotent for a single token, but a POST here
+    // is still not retried so a slow check cannot hold the sign-in open.
+    const response = await fetchWithPolicy(
+      SITEVERIFY,
+      { method: "POST", body },
+      { label: "turnstile", timeoutMs: 5_000, retries: 0 },
+    );
     const data = (await response.json()) as { success?: boolean; "error-codes"?: string[] };
     if (!data.success) {
       return {
@@ -34,7 +43,8 @@ export async function verifyTurnstile(
       };
     }
     return { ok: true, skipped: false };
-  } catch {
+  } catch (error) {
+    logWarn("turnstile.unreachable", { error: error instanceof Error ? error.message : "unknown" });
     return { ok: false, skipped: false, error: "Verification service is unreachable. Try again." };
   }
 }

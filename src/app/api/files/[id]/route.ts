@@ -1,5 +1,8 @@
 import { getAppContext } from "@/lib/session";
+import { textResponse } from "@/lib/api-response";
 import { getDb } from "@/lib/db";
+import { logWarn, requestId } from "@/lib/log";
+import { rateLimit } from "@/lib/rate-limit";
 import { attachments, circulars, classwork, user } from "@/lib/db/schema";
 import { readAttachment } from "@/lib/storage";
 import { and, eq } from "drizzle-orm";
@@ -10,9 +13,17 @@ function escapeFilename(name: string): string {
   return name.replace(/[^\w.\-() ]+/g, "_").slice(0, 120);
 }
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const reqId = requestId(request);
   const context = await getAppContext();
-  if (!context) return new Response("Sign in required.", { status: 401 });
+  if (!context) return textResponse("Sign in required.", 401, reqId);
+
+  const limit = await rateLimit(`files:${context.user.id}`, 300, 5 * 60);
+  if (!limit.allowed) {
+    return textResponse("Too many file requests. Try again shortly.", 429, reqId, {
+      "Retry-After": String(limit.retryAfterSeconds),
+    });
+  }
 
   const { id } = await params;
   const db = getDb();
@@ -21,7 +32,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     .from(attachments)
     .where(and(eq(attachments.id, id), eq(attachments.organisationId, context.organisation.id)))
     .limit(1);
-  if (!attachment) return new Response("File not found.", { status: 404 });
+  if (!attachment) return textResponse("File not found.", 404, reqId);
 
   let allowed = context.role === "owner";
 
@@ -90,10 +101,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     if (avatarOwner) allowed = true;
   }
 
-  if (!allowed) return new Response("Not allowed.", { status: 403 });
+  if (!allowed) {
+    logWarn("file.denied", { requestId: reqId, role: context.role, attachmentId: attachment.id });
+    return textResponse("Not allowed.", 403, reqId);
+  }
 
   const file = await readAttachment(attachment.id, context.organisation.id);
-  if (!file) return new Response("File unavailable.", { status: 404 });
+  if (!file) return textResponse("File unavailable.", 404, reqId);
 
   const disposition = file.contentType === "text/plain" ? "attachment" : "inline";
   const filename = escapeFilename(file.name);
@@ -106,6 +120,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       "Content-Length": String(file.bytes.byteLength),
       "Content-Disposition": `${disposition}; filename="${filename}"`,
       "Cache-Control": "private, no-store",
+      "X-Request-Id": reqId,
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; sandbox",
     },

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { and, desc, eq, ilike, inArray, or, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { PageAlerts } from "@/components/app/page-alerts";
+import { SearchField } from "@/components/app/search-field";
 import { Icon } from "@/components/icons";
 import { Badge, Card, EmptyState, LinkButton, PageHeader } from "@/components/ui";
 import { getActiveSession, getBatches } from "@/lib/academics";
@@ -21,6 +22,8 @@ import { reviewCorrection } from "@/app/actions/students";
 
 export const dynamic = "force-dynamic";
 
+const PAGE_SIZE = 50;
+
 export default async function StudentsPage({
   searchParams,
 }: {
@@ -29,6 +32,7 @@ export default async function StudentsPage({
     batch?: string;
     status?: string;
     tab?: string;
+    page?: string;
     error?: string;
     ok?: string;
   }>;
@@ -192,11 +196,32 @@ export default async function StudentsPage({
     conditions.push(inArray(students.id, enrolled.map((row) => row.studentId)));
   }
 
+  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+
+  const [{ total }] = await db
+    .select({ total: sql<number>`count(distinct ${students.id})::int` })
+    .from(students)
+    .where(and(...conditions));
+  const totalCount = Number(total ?? 0);
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+
+  function pageHref(target: number): string {
+    const query = new URLSearchParams();
+    if (params.q) query.set("q", params.q);
+    if (params.batch) query.set("batch", params.batch);
+    if (params.status) query.set("status", params.status);
+    if (target > 1) query.set("page", String(target));
+    const search = query.toString();
+    return search ? `/students?${search}` : "/students";
+  }
+
+  // One row per student. A student with two batches is grouped, so the page
+  // holds the same students the count query above counted.
   const rows = await db
     .select({
       student: students,
-      batchId: batches.id,
-      batchName: batches.name,
+      batchNames: sql<string | null>`string_agg(distinct ${batches.name}, ', ')`,
     })
     .from(students)
     .leftJoin(
@@ -205,8 +230,10 @@ export default async function StudentsPage({
     )
     .leftJoin(batches, eq(batches.id, enrolments.batchId))
     .where(and(...conditions))
-    .orderBy(students.firstName, students.lastName)
-    .limit(250);
+    .groupBy(students.id)
+    .orderBy(students.firstName, students.lastName, students.uid)
+    .limit(PAGE_SIZE)
+    .offset((currentPage - 1) * PAGE_SIZE);
 
   const correctionCount = await db
     .select({ id: correctionRequests.id })
@@ -223,7 +250,7 @@ export default async function StudentsPage({
       <PageAlerts error={params.error} ok={params.ok} />
       <PageHeader
         title="Students"
-        description={`${rows.length} student${rows.length === 1 ? "" : "s"} visible in ${context.organisation.name}.`}
+        description={`${totalCount} student${totalCount === 1 ? "" : "s"} visible in ${context.organisation.name}.`}
         actions={
           canManageStudents(context.membership) ? (
             <>
@@ -258,11 +285,11 @@ export default async function StudentsPage({
         <form className="grid gap-3 p-4 sm:grid-cols-[1fr_200px_160px_auto]">
           <div>
             <label htmlFor="student-search" className="sr-only">Search students</label>
-            <input
+            <SearchField
               id="student-search"
               name="q"
               defaultValue={params.q ?? ""}
-              className="input"
+              label="Search students"
               placeholder="Search name, UID or admission number"
             />
           </div>
@@ -320,7 +347,7 @@ export default async function StudentsPage({
                       </Link>
                       <p className="font-mono text-xs text-muted">{row.student.uid}</p>
                     </td>
-                    <td>{row.batchName ?? <span className="text-xs text-muted">Not enrolled</span>}</td>
+                    <td>{row.batchNames ?? <span className="text-xs text-muted">Not enrolled</span>}</td>
                     <td>{row.student.rollNo ?? "—"}</td>
                     <td>
                       <p className="text-xs">{row.student.guardianPhone ?? "—"}</p>
@@ -342,6 +369,31 @@ export default async function StudentsPage({
             </table>
           </div>
         )}
+        {totalCount > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--glass-line)] px-4 py-3">
+            <p className="text-xs text-muted">
+              Showing {(currentPage - 1) * PAGE_SIZE + 1}–
+              {Math.min(currentPage * PAGE_SIZE, totalCount)} of {totalCount}
+            </p>
+            {totalPages > 1 ? (
+              <div className="flex items-center gap-2">
+                {currentPage > 1 ? (
+                  <Link href={pageHref(currentPage - 1)} className="btn-secondary btn-sm" rel="prev">
+                    Previous
+                  </Link>
+                ) : null}
+                <span className="text-xs text-muted">
+                  Page {currentPage} of {totalPages}
+                </span>
+                {currentPage < totalPages ? (
+                  <Link href={pageHref(currentPage + 1)} className="btn-secondary btn-sm" rel="next">
+                    Next
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </Card>
     </>
   );
