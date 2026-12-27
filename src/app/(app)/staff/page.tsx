@@ -64,7 +64,16 @@ export default async function StaffPage({
       <PageHeader
         title="Staff"
         description="Invite teachers and choose the extra duties they can perform."
-        actions={<Link href="/batches" className="btn-secondary">Manage batch assignments</Link>}
+        actions={
+          <>
+            <Link href="/staff#invite-teacher" className="btn-secondary">
+              Add teacher
+            </Link>
+            <Link href="/staff#team" className="btn-primary">
+              Manage teachers
+            </Link>
+          </>
+        }
       />
 
       <div className="glass mb-5 inline-flex gap-1 rounded-full p-1">
@@ -72,7 +81,7 @@ export default async function StaffPage({
           href="/staff"
           className={`press rounded-full px-4 py-2 text-sm ${
             tab === "team"
-              ? "bg-primary-soft/80 font-semibold text-primary-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]"
+              ? "bg-primary-soft/80 font-semibold text-primary-deep shadow-[inset_0_0.0625rem_0_rgba(255,255,255,0.6)]"
               : "font-medium text-muted hover:text-ink"
           }`}
           aria-current={tab === "team" ? "page" : undefined}
@@ -83,7 +92,7 @@ export default async function StaffPage({
           href="/staff?tab=leave"
           className={`press inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm ${
             tab === "leave"
-              ? "bg-primary-soft/80 font-semibold text-primary-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]"
+              ? "bg-primary-soft/80 font-semibold text-primary-deep shadow-[inset_0_0.0625rem_0_rgba(255,255,255,0.6)]"
               : "font-medium text-muted hover:text-ink"
           }`}
           aria-current={tab === "leave" ? "page" : undefined}
@@ -99,10 +108,10 @@ export default async function StaffPage({
 
       {tab === "team" ? (
         <div className="space-y-6">
-          <Card className="overflow-hidden">
+          <Card id="team" className="scroll-mt-24 overflow-hidden">
             <CardHeader title="Team members" description={`${staff.length} people in this institute`} icon="user" />
             <div className="table-wrap rounded-none border-0">
-              <table className="table min-w-[640px]">
+              <table className="table min-w-[40rem]">
                 <thead>
                   <tr>
                     <th>Name</th>
@@ -204,8 +213,8 @@ export default async function StaffPage({
           </Card>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card className="overflow-hidden">
-              <CardHeader title="Invite staff" icon="mail" />
+            <Card id="invite-teacher" className="scroll-mt-24 overflow-hidden">
+              <CardHeader title="Invite a teacher" icon="mail" />
               <form action={inviteStaff} className="space-y-3 p-4 sm:p-5">
                 <Field label="Staff email" htmlFor="staff-email" required>
                   <input id="staff-email" name="email" type="email" required className="input" placeholder="teacher@school.edu" />
@@ -248,7 +257,7 @@ export default async function StaffPage({
             <EmptyState icon="calendar" title="No leave requests" description="Staff leave requests appear here." />
           ) : (
             <div className="table-wrap rounded-none border-0">
-              <table className="table min-w-[640px]">
+              <table className="table min-w-[40rem]">
                 <thead>
                   <tr>
                     <th>Staff</th>
@@ -268,7 +277,7 @@ export default async function StaffPage({
                       <td className="whitespace-nowrap text-xs">
                         {formatDate(request.fromDate)} → {formatDate(request.toDate)}
                       </td>
-                      <td className="max-w-[220px] text-xs">{request.reason}</td>
+                      <td className="max-w-[13.75rem] text-xs">{request.reason}</td>
                       <td>
                         <Badge
                           tone={

@@ -27,14 +27,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (context.memberships.length === 0) redirect("/onboarding");
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[280px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[17.5rem_1fr]">
       <aside className="glass sticky top-3 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] flex-col rounded-[2rem] lg:flex">
         <div className="flex h-16 items-center border-b border-[color:var(--glass-line)] px-4">
           <BrandLogo />
         </div>
 
         <div className="border-b border-[color:var(--glass-line)] p-3">
-          <p className="mb-1.5 px-1 text-[11px] font-semibold text-muted">Workspace</p>
+          <p className="mb-1.5 px-1 text-[0.6875rem] font-semibold text-muted">Workspace</p>
           {context.memberships.length > 1 ? (
             <form action={switchOrganisation} className="space-y-2">
               <label className="sr-only" htmlFor="sidebar-organisation">
@@ -67,7 +67,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               </span>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-ink">{context.organisation.name}</p>
-                <p className="mt-0.5 font-mono text-[11px] font-normal text-muted">{context.organisation.code}</p>
+                <p className="mt-0.5 font-mono text-[0.6875rem] font-normal text-muted">{context.organisation.code}</p>
               </div>
             </div>
           )}
@@ -82,7 +82,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Avatar first={nameParts[0] ?? "?"} last={nameParts[1]} src={photoSrc} size="sm" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-ink">{context.user.name}</p>
-              <p className="truncate text-[11px] text-muted">{ROLE_LABELS[context.role]}</p>
+              <p className="truncate text-[0.6875rem] text-muted">{ROLE_LABELS[context.role]}</p>
             </div>
           </div>
           <div className="flex items-center gap-1">
@@ -96,7 +96,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <header className="glass sticky top-2 z-30 mx-2 rounded-[2rem] sm:top-3 sm:mx-4">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-5">
             <div className="flex min-w-0 items-center gap-2 lg:hidden">
-              <MobileMenuButton items={items} />
               <BrandLogo responsive />
             </div>
 
@@ -123,7 +122,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            {/* One cluster, always on the right: menu, notices, profile. */}
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              <div className="lg:hidden">
+                <MobileMenuButton items={items} />
+              </div>
               <Link
                 href="/circulars"
                 className="press glass-control text-muted hover:text-ink"
@@ -132,17 +135,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               >
                 <Icon name="bell" size={19} />
               </Link>
+              <ProfileMenu
+                user={context.user}
+                roleLabel={ROLE_LABELS[context.role]}
+                organisation={{
+                  name: context.organisation.name,
+                  code: context.organisation.code,
+                  logoKey: context.organisation.logoKey,
+                }}
+                isOwner={context.role === "owner"}
+              />
             </div>
-            <ProfileMenu
-              user={context.user}
-              roleLabel={ROLE_LABELS[context.role]}
-              organisation={{
-                name: context.organisation.name,
-                code: context.organisation.code,
-                logoKey: context.organisation.logoKey,
-              }}
-              isOwner={context.role === "owner"}
-            />
           </div>
 
           <div className="flex items-center justify-between gap-3 border-t border-[color:var(--glass-line)] px-4 py-2 sm:px-6 lg:hidden">
@@ -158,7 +161,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   id="mobile-organisation"
                   name="organisationId"
                   defaultValue={context.organisation.id}
-                  className="max-w-[140px] rounded-lg border border-[color:var(--glass-line)] bg-surface px-2 py-1 text-xs"
+                  className="max-w-[8.75rem] rounded-lg border border-[color:var(--glass-line)] bg-surface px-2 py-1 text-xs"
                 >
                   {context.memberships.map(({ organisation }) => (
                     <option key={organisation.id} value={organisation.id}>

@@ -43,7 +43,9 @@ export async function createOrganisation(formData: FormData) {
   if (!session?.user) redirect("/login");
 
   const existing = await getAppContext();
-  if (existing) redirect("/dashboard");
+  // Owners may add another institute from the Institute page; the form marks it.
+  const adding = formData.get("mode") === "add";
+  if (existing && !adding) redirect("/dashboard");
 
   const parsed = orgSchema.safeParse({
     name: formData.get("name"),

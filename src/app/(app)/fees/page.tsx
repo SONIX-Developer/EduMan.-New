@@ -145,18 +145,18 @@ async function StaffFees({ context }: { context: Context }) {
                         <p className="truncate text-sm font-medium text-ink">
                           {studentName} {studentLast}
                         </p>
-                        <p className="font-mono text-[11px] text-muted">
+                        <p className="font-mono text-[0.6875rem] text-muted">
                           {studentUid} · {payment.receiptNo}
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
                         <p className="text-sm font-semibold text-ink">{formatINR(payment.amountPaise)}</p>
-                        <p className="text-[11px] text-muted">{formatDate(payment.paidAt)}</p>
+                        <p className="text-[0.6875rem] text-muted">{formatDate(payment.paidAt)}</p>
                       </div>
                     </div>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       <Badge tone={payment.status === "paid" ? "success" : "danger"}>{payment.status}</Badge>
-                      <span className="text-[11px] text-muted">{METHOD_LABELS[payment.method]}</span>
+                      <span className="text-[0.6875rem] text-muted">{METHOD_LABELS[payment.method]}</span>
                       <Link
                         href={`/fees/receipt/${payment.id}`}
                         className="ml-auto text-xs font-medium text-primary hover:underline"
@@ -189,7 +189,7 @@ async function StaffFees({ context }: { context: Context }) {
                       </td>
                       <td>
                         <p className="text-sm">{studentName} {studentLast}</p>
-                        <p className="font-mono text-[11px] text-muted">{studentUid}</p>
+                        <p className="font-mono text-[0.6875rem] text-muted">{studentUid}</p>
                       </td>
                       <td className="font-semibold">{formatINR(payment.amountPaise)}</td>
                       <td className="text-xs">{METHOD_LABELS[payment.method]}</td>

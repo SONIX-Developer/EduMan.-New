@@ -24,18 +24,20 @@ function defaultSession(): { name: string; start: string; end: string } {
 export default async function OnboardingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; ok?: string }>;
+  searchParams: Promise<{ error?: string; ok?: string; new?: string }>;
 }) {
   const session = await getSession();
   if (!session?.user) redirect("/login");
-
-  const context = await getAppContext();
-  if (context) redirect("/dashboard");
 
   const [params, pending] = await Promise.all([
     searchParams,
     getPendingInvitations(session.user.email),
   ]);
+
+  const context = await getAppContext();
+  // A signed-in owner can add another institute with ?new=1.
+  const adding = Boolean(context && params.new);
+  if (context && !adding) redirect("/dashboard");
   const defaults = defaultSession();
 
   return (
@@ -57,9 +59,13 @@ export default async function OnboardingPage({
         <PageAlerts error={params.error} ok={params.ok} />
         <div className="mb-8">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">Welcome, {session.user.name}</p>
-          <h1 className="mt-1 text-2xl font-bold text-ink sm:text-3xl">Set up your workspace</h1>
+          <h1 className="mt-1 font-display text-2xl text-ink sm:text-3xl">
+            {adding ? "Add an institute" : "Set up your workspace"}
+          </h1>
           <p className="mt-1 text-sm text-muted">
-            Create a new institute, or accept an invitation from an institute that already uses EduMan.
+            {adding
+              ? "You will be the Owner / Principal of this new workspace. Your current institute stays as it is."
+              : "Create a new institute, or accept an invitation from an institute that already uses EduMan."}
           </p>
         </div>
 
@@ -94,13 +100,14 @@ export default async function OnboardingPage({
 
         {pending.length > 0 ? (
           <div className="mb-6 flex items-center gap-3">
-            <div className="h-px flex-1 bg-line" />
+            <div className="h-[0.0625rem] flex-1 bg-line" />
             <span className="text-xs font-medium uppercase tracking-wider text-muted">or create a new institute</span>
-            <div className="h-px flex-1 bg-line" />
+            <div className="h-[0.0625rem] flex-1 bg-line" />
           </div>
         ) : null}
 
         <form action={createOrganisation} className="card card-pad space-y-5">
+          <input type="hidden" name="mode" value={adding ? "add" : "create"} />
           <div>
             <h2 className="text-base font-semibold text-ink">Institute details</h2>
             <p className="mt-0.5 text-xs text-muted">You will be the Owner / Principal of this workspace.</p>

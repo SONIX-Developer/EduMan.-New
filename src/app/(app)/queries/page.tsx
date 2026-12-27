@@ -82,7 +82,7 @@ export default async function QueriesPage({
                       <Badge tone={query.status === "open" ? "warning" : query.status === "answered" ? "success" : "neutral"}>
                         {query.status}
                       </Badge>
-                      <p className="mt-1 text-[10px] text-muted">{formatDateTime(query.createdAt)}</p>
+                      <p className="mt-1 text-[0.625rem] text-muted">{formatDateTime(query.createdAt)}</p>
                     </div>
                   </Link>
                 </li>

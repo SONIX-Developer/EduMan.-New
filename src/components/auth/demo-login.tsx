@@ -8,9 +8,9 @@ import { authClient } from "@/lib/auth-client";
 const DEMO_PASSWORD = "EdumanDemo123";
 
 const ROLES: Array<{ key: string; role: string; email: string; icon: IconName; tone: string }> = [
-  { key: "owner", role: "Owner / Principal", email: "owner@eduman.local", icon: "building", tone: "from-sky-400/30 to-teal-400/20" },
-  { key: "teacher", role: "Teacher / Staff", email: "teacher@eduman.local", icon: "book", tone: "from-emerald-400/30 to-lime-400/20" },
-  { key: "parent", role: "Parent", email: "parent@eduman.local", icon: "baby", tone: "from-amber-400/30 to-orange-400/20" },
+  { key: "owner", role: "Owner / Principal", email: "owner@eduman.local", icon: "building", tone: "bg-primary-soft text-primary-deep" },
+  { key: "teacher", role: "Teacher / Staff", email: "teacher@eduman.local", icon: "book", tone: "bg-accent-soft text-accent" },
+  { key: "parent", role: "Parent", email: "parent@eduman.local", icon: "baby", tone: "bg-surface-2 text-ink" },
 ];
 
 export function DemoLogin() {
@@ -60,7 +60,7 @@ export function DemoLogin() {
             className="demo-role press"
             aria-label={`Sign in as demo ${role.role}`}
           >
-            <span className={`demo-role-icon bg-gradient-to-br ${role.tone}`}>
+            <span className={`demo-role-icon ${role.tone}`}>
               {busy === role.key ? (
                 <span className="demo-spinner" aria-hidden="true" />
               ) : (

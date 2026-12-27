@@ -101,13 +101,13 @@ export default async function StudentsPage({
                         <p className="font-mono text-xs text-muted">{row.student.uid}</p>
                       </td>
                       <td className="text-xs">{row.request.field}</td>
-                      <td className="max-w-[140px] truncate text-xs text-muted">
+                      <td className="max-w-[8.75rem] truncate text-xs text-muted">
                         {row.request.oldValue ?? "—"}
                       </td>
-                      <td className="max-w-[160px] truncate text-xs font-medium">{row.request.newValue}</td>
+                      <td className="max-w-[10rem] truncate text-xs font-medium">{row.request.newValue}</td>
                       <td>
                         <p className="text-xs">{row.parentName}</p>
-                        <p className="text-[11px] text-muted">{row.parentEmail}</p>
+                        <p className="text-[0.6875rem] text-muted">{row.parentEmail}</p>
                       </td>
                       <td>
                         <Badge
@@ -273,7 +273,7 @@ export default async function StudentsPage({
           <Link href="/students?tab=corrections" className="btn-ghost btn-sm">
             Correction requests
             {correctionCount.length > 0 ? (
-              <span className="rounded-full bg-danger px-1.5 text-[10px] font-bold text-white">
+              <span className="rounded-full bg-danger px-1.5 text-[0.625rem] font-bold text-white">
                 {correctionCount.length}
               </span>
             ) : null}
@@ -282,7 +282,7 @@ export default async function StudentsPage({
       ) : null}
 
       <Card className="mb-4">
-        <form className="grid gap-3 p-4 sm:grid-cols-[1fr_200px_160px_auto]">
+        <form className="grid gap-3 p-4 sm:grid-cols-[1fr_12.5rem_10rem_auto]">
           <div>
             <label htmlFor="student-search" className="sr-only">Search students</label>
             <SearchField
@@ -351,7 +351,7 @@ export default async function StudentsPage({
                     <td>{row.student.rollNo ?? "—"}</td>
                     <td>
                       <p className="text-xs">{row.student.guardianPhone ?? "—"}</p>
-                      <p className="text-[11px] text-muted">{row.student.guardianEmail}</p>
+                      <p className="text-[0.6875rem] text-muted">{row.student.guardianEmail}</p>
                     </td>
                     <td>
                       <Badge tone={row.student.status === "active" ? "success" : "neutral"}>

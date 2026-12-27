@@ -166,7 +166,7 @@ export default async function TimetablePage({
               <div key={day} className="card overflow-hidden">
                 <div className="flex items-center justify-between border-b border-line bg-surface-2 px-3 py-2">
                   <span className="text-xs font-semibold uppercase tracking-wide text-muted">{WEEKDAYS[day]}</span>
-                  <span className="text-[11px] text-muted">{daySlots.length} period{daySlots.length === 1 ? "" : "s"}</span>
+                  <span className="text-[0.6875rem] text-muted">{daySlots.length} period{daySlots.length === 1 ? "" : "s"}</span>
                 </div>
                 {daySlots.length === 0 ? (
                   <p className="px-3 py-6 text-center text-xs text-muted">No classes</p>
@@ -177,10 +177,10 @@ export default async function TimetablePage({
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium text-ink">{subjectName}</p>
-                            <p className="font-mono text-[11px] text-muted">
+                            <p className="font-mono text-[0.6875rem] text-muted">
                               {slot.startTime}–{slot.endTime}
                             </p>
-                            <p className="truncate text-[11px] text-muted">
+                            <p className="truncate text-[0.6875rem] text-muted">
                               {batchName}
                               {teacherName ? ` · ${teacherName}` : ""}
                               {slot.room ? ` · ${slot.room}` : ""}
@@ -189,7 +189,7 @@ export default async function TimetablePage({
                           {canCreate ? (
                             <form action={deleteTimetableSlot}>
                               <input type="hidden" name="slotId" value={slot.id} />
-                              <button type="submit" className="btn-ghost min-h-7 px-1.5 text-[11px] text-danger" aria-label="Remove slot">
+                              <button type="submit" className="btn-ghost min-h-7 px-1.5 text-[0.6875rem] text-danger" aria-label="Remove slot">
                                 ×
                               </button>
                             </form>

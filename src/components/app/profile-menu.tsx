@@ -319,7 +319,7 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-ink">{organisation.name}</p>
-                    <p className="font-mono text-[11px] text-muted">{organisation.code}</p>
+                    <p className="font-mono text-[0.6875rem] text-muted">{organisation.code}</p>
                   </div>
                 </div>
                 {isOwner ? (

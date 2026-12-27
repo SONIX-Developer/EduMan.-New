@@ -94,7 +94,7 @@ export default async function CircularsPage({
                       </div>
                       <h2 className="mt-2 text-base font-semibold text-ink">{circular.title}</h2>
                       <p className="mt-1 whitespace-pre-line text-sm text-muted">{circular.body}</p>
-                      {authorName ? <p className="mt-2 text-[11px] text-muted">Posted by {authorName}</p> : null}
+                      {authorName ? <p className="mt-2 text-[0.6875rem] text-muted">Posted by {authorName}</p> : null}
                     </div>
                     {context.role === "owner" ? (
                       <form action={deleteCircular}>

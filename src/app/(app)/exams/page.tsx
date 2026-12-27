@@ -98,7 +98,7 @@ export default async function ExamsPage({
                         <Link href={`/exams/${exam.id}`} className="font-medium text-ink hover:text-primary">
                           {exam.name}
                         </Link>
-                        <p className="text-[11px] text-muted">Created {formatDate(exam.createdAt)}</p>
+                        <p className="text-[0.6875rem] text-muted">Created {formatDate(exam.createdAt)}</p>
                       </td>
                       <td className="text-sm">{batchName}</td>
                       <td className="text-xs">{sessionName}</td>

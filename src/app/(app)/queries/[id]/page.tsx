@@ -80,7 +80,7 @@ export default async function QueryDetailPage({
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-ink">{row.parentName} <span className="font-normal text-muted">· Parent</span></p>
-                <span className="text-[11px] text-muted">{formatDateTime(item.createdAt)}</span>
+                <span className="text-[0.6875rem] text-muted">{formatDateTime(item.createdAt)}</span>
               </div>
               <p className="mt-2 whitespace-pre-line text-sm text-ink">{item.message}</p>
             </div>
@@ -96,7 +96,7 @@ export default async function QueryDetailPage({
                   <p className="text-sm font-semibold text-ink">
                     {authorName} <span className="font-normal text-muted">· {authorRole === "parent" ? "Parent" : "Staff"}</span>
                   </p>
-                  <span className="text-[11px] text-muted">{formatDateTime(reply.createdAt)}</span>
+                  <span className="text-[0.6875rem] text-muted">{formatDateTime(reply.createdAt)}</span>
                 </div>
                 <p className="mt-2 whitespace-pre-line text-sm text-ink">{reply.message}</p>
               </div>

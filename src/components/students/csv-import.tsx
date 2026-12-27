@@ -213,7 +213,7 @@ export function CsvImport({ batches }: { batches: BatchOption[] }) {
               )}
             </div>
             <div className="table-wrap max-h-80 overflow-y-auto rounded-none border-0">
-              <table className="table min-w-[720px]">
+              <table className="table min-w-[45rem]">
                 <thead>
                   <tr>
                     <th>Line</th>

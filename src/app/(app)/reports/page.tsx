@@ -185,7 +185,7 @@ export default async function ReportsPage({
                 <a key={report.kind} href={reportLink(report.kind)} className="flex items-center justify-between gap-3 rounded border border-line px-3 py-2.5 hover:bg-surface-2">
                   <span>
                     <span className="block text-sm font-medium text-ink">{report.label}</span>
-                    <span className="block text-[11px] text-muted">{report.hint}</span>
+                    <span className="block text-[0.6875rem] text-muted">{report.hint}</span>
                   </span>
                   <span className="text-xs font-semibold text-primary">CSV</span>
                 </a>
@@ -237,7 +237,7 @@ export default async function ReportsPage({
                       <Link href={`/fees/students/${row.studentId}`} className="truncate text-sm font-medium text-ink hover:text-primary">
                         {row.firstName} {row.lastName}
                       </Link>
-                      <p className="font-mono text-[11px] text-muted">{row.uid}</p>
+                      <p className="font-mono text-[0.6875rem] text-muted">{row.uid}</p>
                     </div>
                     <span className="text-sm font-semibold text-danger">{formatINR(row.due)}</span>
                   </li>

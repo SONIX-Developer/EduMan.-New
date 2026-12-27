@@ -57,16 +57,11 @@ export default async function InstitutePage({
       <PageHeader
         eyebrow={ROLE_LABELS[context.role]}
         title="Institute"
-        description="Your institute profile, logo, identity and quick controls in one place."
+        description="Your institute profile, logo and identity."
         actions={
-          <>
-            <LinkButton href="/students/new" variant="secondary">
-              <Icon name="plus" size={16} /> Add student
-            </LinkButton>
-            <LinkButton href="/fees/record">
-              <Icon name="wallet" size={16} /> Record payment
-            </LinkButton>
-          </>
+          <LinkButton href="/onboarding?new=1">
+            <Icon name="plus" size={16} /> Add institute
+          </LinkButton>
         }
       />
 

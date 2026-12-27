@@ -58,7 +58,7 @@ export function AiAssistant({ role, userName }: { role: Role; userName: string }
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="glass-strong press fixed bottom-[calc(env(safe-area-inset-bottom,0px)+6.75rem)] right-4 z-40 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-ink lg:bottom-6 lg:right-6"
+        className="glass-strong press fixed bottom-[calc(env(safe-area-inset-bottom,0rem)+6.75rem)] right-4 z-40 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-ink lg:bottom-6 lg:right-6"
         aria-label="Open AI Assistant"
       >
         <Icon name="sparkle" size={18} />

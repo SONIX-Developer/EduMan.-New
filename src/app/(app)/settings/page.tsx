@@ -147,7 +147,7 @@ export default async function SettingsPage({
                     <li key={request.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
                       <div>
                         <p className="text-sm text-ink">{request.fromDate} → {request.toDate}</p>
-                        <p className="text-[11px] text-muted">{request.reason}</p>
+                        <p className="text-[0.6875rem] text-muted">{request.reason}</p>
                       </div>
                       <Badge tone={request.status === "pending" ? "warning" : request.status === "approved" ? "success" : "danger"}>
                         {request.status}

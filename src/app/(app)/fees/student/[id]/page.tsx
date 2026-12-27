@@ -195,7 +195,7 @@ export default async function StudentLedgerPage({
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-mono text-xs font-semibold text-ink">{payment.receiptNo}</p>
-                        <p className="text-[11px] text-muted">
+                        <p className="text-[0.6875rem] text-muted">
                           {formatDate(payment.paidAt)} · {payment.method.replace("_", " ")}
                         </p>
                       </div>

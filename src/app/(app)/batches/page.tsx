@@ -161,7 +161,7 @@ export default async function BatchesPage({
                   )}
                 </div>
                 <form action={createSubject} className="space-y-3 border-t border-line p-4">
-                  <div className="grid grid-cols-[1fr_100px] gap-3">
+                  <div className="grid grid-cols-[1fr_6.25rem] gap-3">
                     <Field label="New subject" htmlFor="subject-name">
                       <input id="subject-name" name="name" required className="input" placeholder="Mathematics" />
                     </Field>

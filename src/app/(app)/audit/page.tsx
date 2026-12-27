@@ -78,7 +78,7 @@ export default async function AuditPage({
                     <td><Badge tone="neutral">{event.action}</Badge></td>
                     <td className="text-sm">
                       <p className="text-ink">{event.summary}</p>
-                      {event.entityId ? <p className="font-mono text-[10px] text-muted">{event.entityId}</p> : null}
+                      {event.entityId ? <p className="font-mono text-[0.625rem] text-muted">{event.entityId}</p> : null}
                     </td>
                     <td className="text-xs">{event.entity}</td>
                   </tr>

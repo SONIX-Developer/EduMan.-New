@@ -359,7 +359,7 @@ export default async function StudentDetailPage({
                   {pendingInvites.map((invite) => (
                     <li key={invite.id} className="rounded border border-line bg-surface-2 p-2.5">
                       <p className="truncate text-xs font-medium text-ink">{invite.email}</p>
-                      <p className="text-[11px] text-muted">Expires {formatDate(invite.expiresAt)}</p>
+                      <p className="text-[0.6875rem] text-muted">Expires {formatDate(invite.expiresAt)}</p>
                       <div className="mt-2">
                         <CopyButton value={`${appUrl}/invite/${invite.token}`} />
                       </div>

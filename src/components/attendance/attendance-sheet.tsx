@@ -153,7 +153,7 @@ export function AttendanceSheet({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-ink">{student.name}</p>
-                  <p className="font-mono text-[11px] text-muted">
+                  <p className="font-mono text-[0.6875rem] text-muted">
                     {student.uid}
                     {student.rollNo ? ` · Roll ${student.rollNo}` : ""}
                   </p>
@@ -206,7 +206,7 @@ export function AttendanceSheet({
                 <Icon name="check" size={17} /> Review & finalise
               </button>
               {tally.unmarked > 0 ? (
-                <span className="text-[11px] text-muted">Mark all {tally.unmarked} remaining student(s) first.</span>
+                <span className="text-[0.6875rem] text-muted">Mark all {tally.unmarked} remaining student(s) first.</span>
               ) : null}
             </div>
           </div>

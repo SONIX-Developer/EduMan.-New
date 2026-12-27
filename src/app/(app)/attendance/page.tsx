@@ -296,7 +296,7 @@ async function ParentAttendance({ context, month }: { context: Context; month?: 
         <div className="p-3 sm:p-4">
           <div className="grid grid-cols-7 gap-1 text-center">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-              <div key={day} className="py-1 text-[10px] font-semibold uppercase tracking-wide text-muted">
+              <div key={day} className="py-1 text-[0.625rem] font-semibold uppercase tracking-wide text-muted">
                 {day}
               </div>
             ))}
@@ -329,13 +329,13 @@ async function ParentAttendance({ context, month }: { context: Context; month?: 
                   className={`flex aspect-square flex-col items-center justify-center rounded text-xs font-medium ${tone}`}
                 >
                   <span>{cell.day}</span>
-                  {record ? <span className="text-[9px] capitalize">{record.status.slice(0, 1).toUpperCase()}</span> : null}
-                  {isHoliday ? <span className="text-[9px]">H</span> : null}
+                  {record ? <span className="text-[0.5625rem] capitalize">{record.status.slice(0, 1).toUpperCase()}</span> : null}
+                  {isHoliday ? <span className="text-[0.5625rem]">H</span> : null}
                 </div>
               );
             })}
           </div>
-          <div className="mt-4 flex flex-wrap gap-3 border-t border-line pt-3 text-[11px] text-muted">
+          <div className="mt-4 flex flex-wrap gap-3 border-t border-line pt-3 text-[0.6875rem] text-muted">
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-accent-soft" /> Present</span>
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-red-200" /> Absent</span>
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-amber-200" /> Late</span>
@@ -363,7 +363,7 @@ async function ParentAttendance({ context, month }: { context: Context; month?: 
           Notes: {records.filter((record) => record.note).map((record) => `${formatDate(record.date)}: ${record.note}`).join(" · ")}
         </p>
       ) : null}
-      <p className="mt-3 text-[11px] text-muted">
+      <p className="mt-3 text-[0.6875rem] text-muted">
         Last finalised register: {formatDateTime(lastFinalisedRows[0]?.finalisedAt ?? null)}
       </p>
     </>

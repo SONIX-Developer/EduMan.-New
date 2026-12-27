@@ -192,7 +192,7 @@ export default async function ChildrenPage({
                     <li key={request.id} className="flex items-center justify-between gap-2 rounded border border-line bg-surface-2 px-3 py-2">
                       <div>
                         <p className="text-xs font-medium text-ink">{request.field}</p>
-                        <p className="text-[11px] text-muted">{request.newValue}</p>
+                        <p className="text-[0.6875rem] text-muted">{request.newValue}</p>
                       </div>
                       <Badge tone={request.status === "pending" ? "warning" : request.status === "approved" ? "success" : "danger"}>
                         {request.status}

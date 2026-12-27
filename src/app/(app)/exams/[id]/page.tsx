@@ -307,7 +307,7 @@ export default async function ExamDetailPage({
                           <label key={student.id} className="flex items-center justify-between gap-3 rounded border border-line px-3 py-2">
                             <span className="min-w-0">
                               <span className="block truncate text-sm text-ink">{student.firstName} {student.lastName}</span>
-                              <span className="block font-mono text-[10px] text-muted">{student.uid}</span>
+                              <span className="block font-mono text-[0.625rem] text-muted">{student.uid}</span>
                             </span>
                             <input
                               type="number"

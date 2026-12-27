@@ -424,7 +424,7 @@ async function TeacherDashboard({ context }: { context: Context }) {
                   <li key={slot.id} className="flex items-center gap-4 px-4 py-3">
                     <div className="w-20 shrink-0 rounded bg-surface-2 px-2 py-1.5 text-center">
                       <p className="font-mono text-xs font-semibold text-ink">{slot.startTime}</p>
-                      <p className="font-mono text-[10px] text-muted">{slot.endTime}</p>
+                      <p className="font-mono text-[0.625rem] text-muted">{slot.endTime}</p>
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-ink">
@@ -708,7 +708,7 @@ async function ParentDashboard({ context }: { context: Context }) {
             >
               <Icon name={tile.icon} size={19} className="text-primary" />
               <p className="mt-2 text-xs font-semibold text-ink">{tile.label}</p>
-              {tile.meta ? <p className="mt-0.5 text-[11px] text-muted">{tile.meta}</p> : null}
+              {tile.meta ? <p className="mt-0.5 text-[0.6875rem] text-muted">{tile.meta}</p> : null}
             </Link>
           ))}
         </div>

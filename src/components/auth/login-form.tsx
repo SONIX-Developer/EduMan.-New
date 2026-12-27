@@ -69,9 +69,9 @@ export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }
       <GoogleButton enabled={googleEnabled} label="Continue with Google" callbackURL="/dashboard" />
 
       <div className="flex items-center gap-3">
-        <div className="h-px flex-1 bg-line" />
+        <div className="h-[0.0625rem] flex-1 bg-line" />
         <span className="text-xs font-medium text-muted">or with email</span>
-        <div className="h-px flex-1 bg-line" />
+        <div className="h-[0.0625rem] flex-1 bg-line" />
       </div>
 
       <form onSubmit={onSubmit} className="space-y-4" noValidate>

@@ -45,6 +45,31 @@ strong glass sits only on things that float above the page.
 - Transitions list exact properties. There is no `transition: all`.
 - Full-screen overlay blurs were removed from the AI panel.
 
+## No gradients, and no pixels
+
+Every surface is one flat translucent tone: `--glass-bg`, `--card-bg`,
+`--bottom-nav-bg`, `--nav-capsule-bg`, `--btn-bg`. The coloured background
+wash, the sheen, the brand panel, the primary button, the avatars and the
+progress bar used to be gradients. They are now solid colours.
+
+All sizes are in `rem`. Borders, blurs and shadows were converted from pixels.
+One exception: `src/lib/email.ts` keeps pixels, because email clients ignore
+`rem`.
+
+## The liquid lens
+
+The selected tab is a real object, not a moving highlight:
+
+- `pointerdown` starts the track phase. The lens follows the finger 1:1 with no
+  transition, and stretches along the drag, then squashes as it settles.
+- Moving past a tab lifts that icon (`.is-near`), as if the glass bends light.
+- It rubber-bands at the two ends instead of stopping dead.
+- On release a spring, seeded with the finger's speed, carries it to the nearest
+  tab, and the route changes. A tap is left to the link.
+- All of it is `transform` only: `translate3d` plus `scale`. No layout, no
+  React render per move, no keyframes.
+- `prefers-reduced-motion` jumps straight to the tab.
+
 ## Theme
 
 The material reads from `--glass-*` and `--nav-capsule-*` tokens in

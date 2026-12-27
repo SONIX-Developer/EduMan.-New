@@ -278,7 +278,7 @@ export default async function SearchPage({
                     <Link href={`/students/${student.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-2">
                       <div>
                         <p className="text-sm font-medium text-ink">{student.firstName} {student.lastName}</p>
-                        <p className="font-mono text-[11px] text-muted">{student.uid}{student.batchName ? ` · ${student.batchName}` : ""}</p>
+                        <p className="font-mono text-[0.6875rem] text-muted">{student.uid}{student.batchName ? ` · ${student.batchName}` : ""}</p>
                       </div>
                       <Badge tone={student.status === "active" ? "success" : "neutral"}>{student.status}</Badge>
                     </Link>
@@ -296,7 +296,7 @@ export default async function SearchPage({
                   <li key={member.email} className="flex items-center justify-between gap-3 px-4 py-3">
                     <div>
                       <p className="text-sm font-medium text-ink">{member.name}</p>
-                      <p className="text-[11px] text-muted">{member.email}</p>
+                      <p className="text-[0.6875rem] text-muted">{member.email}</p>
                     </div>
                     <Badge tone="primary">{member.role}</Badge>
                   </li>
@@ -313,7 +313,7 @@ export default async function SearchPage({
                   <li key={batch.id}>
                     <Link href={`/batches/${batch.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-2">
                       <p className="text-sm font-medium text-ink">{batch.name}</p>
-                      <span className="text-[11px] text-muted">{batch.section ?? "—"}</span>
+                      <span className="text-[0.6875rem] text-muted">{batch.section ?? "—"}</span>
                     </Link>
                   </li>
                 ))}
@@ -328,7 +328,7 @@ export default async function SearchPage({
                 {workRows.map((work) => (
                   <li key={work.id} className="px-4 py-3">
                     <p className="text-sm font-medium text-ink">{work.title}</p>
-                    <p className="text-[11px] text-muted">{work.kind} · {work.subjectName} · {work.batchName} · {formatDate(work.createdAt)}</p>
+                    <p className="text-[0.6875rem] text-muted">{work.kind} · {work.subjectName} · {work.batchName} · {formatDate(work.createdAt)}</p>
                   </li>
                 ))}
               </ul>
@@ -343,7 +343,7 @@ export default async function SearchPage({
                   <li key={circular.id}>
                     <Link href="/circulars" className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-2">
                       <p className="text-sm font-medium text-ink">{circular.title}</p>
-                      <span className="flex items-center gap-1 text-[11px] text-muted">
+                      <span className="flex items-center gap-1 text-[0.6875rem] text-muted">
                         <Icon name="megaphone" size={12} /> {circular.audience === "all" ? "All" : circular.batchName}
                       </span>
                     </Link>

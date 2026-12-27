@@ -118,7 +118,7 @@ export default async function BatchDetailPage({
               />
             ) : (
               <div className="table-wrap rounded-none border-0">
-                <table className="table min-w-[480px]">
+                <table className="table min-w-[30rem]">
                   <thead>
                     <tr>
                       <th>Student</th>
