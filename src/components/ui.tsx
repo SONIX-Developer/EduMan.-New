@@ -91,7 +91,7 @@ export function StatCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium text-muted">{label}</p>
-          <p className="mt-2 truncate text-2xl font-bold tracking-tight text-ink">{value}</p>
+          <p className="mt-2 truncate text-2xl font-bold tracking-tight text-ink [font-variant-numeric:tabular-nums]">{value}</p>
           {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
         </div>
         {icon ? (
@@ -117,7 +117,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <span className="grid h-12 w-12 place-items-center rounded-2xl border border-[color:var(--glass-line)] bg-surface-2/70 text-muted backdrop-blur-xl">
+      <span className="grid h-12 w-12 place-items-center rounded-2xl border border-[color:var(--glass-line)] bg-surface-2/70 text-muted shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]">
         <Icon name={icon} />
       </span>
       <h3 className="mt-3 text-sm font-semibold text-ink">{title}</h3>
@@ -149,7 +149,7 @@ export function Alert({
     warning: "alert",
   };
   return (
-    <div role="status" className={`flex gap-2.5 rounded-xl border p-3 text-sm backdrop-blur ${styles[tone]}`}>
+    <div role="status" className={`flex gap-2.5 rounded-xl border p-3 text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] ${styles[tone]}`}>
       <Icon name={icons[tone]} size={18} className="mt-0.5 shrink-0" />
       <div>
         {title ? <p className="font-semibold">{title}</p> : null}

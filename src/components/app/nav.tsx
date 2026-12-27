@@ -42,76 +42,49 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
 }
 
 /**
- * Floating primary navigation. On compact screens it is the tab bar; on
- * large screens the sidebar takes over.
+ * Floating glass pill. The active tab sits in its own capsule that glides
+ * between items. Tabs are equal width, so the capsule needs no measurement.
  */
 export function BottomNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
-  const listRef = useRef<HTMLUListElement>(null);
-  const [lens, setLens] = useState<{ left: number; width: number } | null>(null);
   const activeIndex = items.findIndex((item) => isActive(pathname, item.href));
-
-  // Measure the active tab so the glass lens sits exactly under it.
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    let frame = 0;
-    const measure = () => {
-      const nodes = list.querySelectorAll<HTMLElement>("[data-nav-key]");
-      const node = activeIndex >= 0 ? nodes[activeIndex] : undefined;
-      if (!node) {
-        setLens(null);
-        return;
-      }
-      setLens({ left: node.offsetLeft, width: node.offsetWidth });
-    };
-    const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
-    };
-    measure();
-    const observer = new ResizeObserver(schedule);
-    observer.observe(list);
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener("resize", schedule);
-    };
-  }, [activeIndex]);
+  const capsuleWidth = `calc((100% - 0.75rem) / ${items.length})`;
 
   return (
     <nav
       aria-label="Primary navigation"
       className="bottom-nav fixed bottom-[calc(env(safe-area-inset-bottom,0px)+0.85rem)] left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-full lg:hidden"
     >
-      <ul ref={listRef} className="relative flex items-stretch gap-1 p-1.5">
-        {lens ? (
+      <ul className="relative flex items-stretch py-1.5">
+        {activeIndex >= 0 ? (
           <span
             aria-hidden="true"
-            className="nav-lens"
-            style={{ left: `${lens.left}px`, width: `${lens.width}px` }}
+            className="nav-capsule"
+            style={{
+              left: "0.375rem",
+              width: capsuleWidth,
+              transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
+            }}
           />
         ) : null}
-        {items.map((item) => {
-          const active = isActive(pathname, item.href);
+        {items.map((item, index) => {
+          const active = index === activeIndex;
           return (
-            <li key={item.href} data-nav-key className="min-w-0 flex-1">
+            <li key={item.href} className="min-w-0 flex-1 basis-0">
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`press relative z-10 flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1.5 text-[0.6875rem] leading-none ${
-                  active ? "text-primary-deep" : "text-muted"
-                }`}
+                title={item.label}
+                className="press relative z-10 flex min-h-14 items-center justify-center rounded-[1.35rem]"
               >
-                <span className="grid h-6 w-10 place-items-center rounded-full">
-                  <Icon name={item.icon} size={active ? 20 : 19} />
-                </span>
                 <span
-                  className={`w-full truncate text-center ${active ? "font-semibold" : "font-medium"}`}
+                  className={`grid h-10 w-10 place-items-center rounded-full transition-[color,transform] duration-200 ${
+                    active ? "nav-icon-on -translate-y-px" : "text-muted"
+                  }`}
                 >
-                  {item.label}
+                  <Icon name={item.icon} size={22} />
                 </span>
+                <span className="sr-only">{item.label}</span>
               </Link>
             </li>
           );
@@ -193,9 +166,9 @@ export function MobileMenuButton({ items }: { items: NavItem[] }) {
   );
 }
 
-export function BrandLogo({ compact = false }: { compact?: boolean }) {
+export function BrandLogo({ compact = false, responsive = false }: { compact?: boolean; responsive?: boolean }) {
   return (
-    <Link href="/dashboard" className="flex shrink-0 items-center gap-2.5" aria-label="EduMan home">
+    <Link href="/dashboard" className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label="EduMan home">
       <Image
         src="/images/eduman-logo-symbol.png"
         alt=""
@@ -204,7 +177,11 @@ export function BrandLogo({ compact = false }: { compact?: boolean }) {
         className="h-11 w-11 shrink-0 object-contain sm:h-12 sm:w-12"
       />
       {!compact ? (
-        <span className="font-display text-3xl leading-none tracking-tight text-ink">
+        <span
+          className={`font-display text-3xl leading-none tracking-tight text-ink ${
+            responsive ? "hidden sm:inline" : ""
+          }`}
+        >
           EduMan<span className="text-accent">.</span>
         </span>
       ) : null}

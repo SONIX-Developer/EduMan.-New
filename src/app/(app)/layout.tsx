@@ -97,7 +97,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="flex h-16 items-center gap-3 px-4 sm:px-5">
             <div className="flex min-w-0 items-center gap-2 lg:hidden">
               <MobileMenuButton items={items} />
-              <BrandLogo />
+              <BrandLogo responsive />
             </div>
 
             <div className="hidden min-w-0 flex-1 items-center gap-3 sm:flex">

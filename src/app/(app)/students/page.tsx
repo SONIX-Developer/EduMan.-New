@@ -290,7 +290,7 @@ export default async function StudentsPage({
               name="q"
               defaultValue={params.q ?? ""}
               label="Search students"
-              placeholder="Search name, UID or admission number"
+              placeholder="Name or UID"
             />
           </div>
           <div>

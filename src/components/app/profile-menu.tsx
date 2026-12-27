@@ -176,7 +176,7 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
 
       {open && typeof document !== "undefined" ? createPortal(
         <div
-          className="fixed inset-0 z-[70] bg-[#08161c]/40 backdrop-blur-[3px]"
+          className="fixed inset-0 z-[70] bg-[#08161c]/45"
           onClick={(event) => {
             if (event.target === event.currentTarget) setOpen(false);
           }}
