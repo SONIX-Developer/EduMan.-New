@@ -28,12 +28,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[17.5rem_1fr]">
-      <aside className="glass sticky top-3 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] flex-col rounded-[2rem] lg:flex">
-        <div className="flex h-16 items-center border-b border-[color:var(--glass-line)] px-4">
+      <div aria-hidden="true" className="app-ambient">
+        <span className="ambient-a" />
+        <span className="ambient-b" />
+        <span className="ambient-c" />
+      </div>
+      <aside className="glass sticky top-3 z-20 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] flex-col rounded-[2rem] lg:flex">
+        <div className="flex h-16 items-center px-5">
           <BrandLogo />
         </div>
 
-        <div className="border-b border-[color:var(--glass-line)] p-3">
+        <div className="p-3">
           <p className="mb-1.5 px-1 text-[0.6875rem] font-semibold text-muted">Workspace</p>
           {context.memberships.length > 1 ? (
             <form action={switchOrganisation} className="space-y-2">
@@ -77,8 +82,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <DesktopNav items={items} />
         </div>
 
-        <div className="border-t border-[color:var(--glass-line)] p-3">
-                      <div className="mb-2 flex items-center gap-2.5 rounded-2xl px-1 py-1.5">
+        <div className="p-3">
+          <div className="mb-2 flex items-center gap-2.5 rounded-2xl px-1 py-1.5">
             <Avatar first={nameParts[0] ?? "?"} last={nameParts[1]} src={photoSrc} size="sm" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-ink">{context.user.name}</p>
@@ -92,8 +97,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </aside>
 
-      <div className="flex min-h-dvh min-w-0 flex-col">
-        <header className="glass sticky top-2 z-30 mx-2 rounded-[2rem] sm:top-3 sm:mx-4">
+      <div className="relative z-10 flex min-h-dvh min-w-0 flex-col">
+        <header className="glass sticky top-2 z-30 mx-2 rounded-[1.75rem] sm:top-3 sm:mx-4 sm:rounded-[2rem]">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-5">
             <div className="flex min-w-0 items-center gap-2 lg:hidden">
               <BrandLogo responsive />
@@ -148,7 +153,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 border-t border-[color:var(--glass-line)] px-4 py-2 sm:px-6 lg:hidden">
+          <div className="flex items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:hidden">
             <p className="min-w-0 truncate text-xs font-medium text-muted">
               {context.organisation.name} · <span className="font-mono">{context.organisation.code}</span>
             </p>
@@ -161,7 +166,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   id="mobile-organisation"
                   name="organisationId"
                   defaultValue={context.organisation.id}
-                  className="max-w-[8.75rem] rounded-lg border border-[color:var(--glass-line)] bg-surface px-2 py-1 text-xs"
+                  className="max-w-[8.75rem] rounded-full border-0 bg-surface px-2.5 py-1 text-xs"
                 >
                   {context.memberships.map(({ organisation }) => (
                     <option key={organisation.id} value={organisation.id}>
@@ -177,7 +182,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
 
           {context.role === "parent" && context.children.length > 1 ? (
-            <div className="border-t border-[color:var(--glass-line)] px-4 py-2 sm:px-6">
+            <div className="px-4 py-2 sm:px-6">
               <form action={switchChild} className="flex items-center gap-2">
                 <Icon name="baby" size={16} className="shrink-0 text-muted" />
                 <label htmlFor="active-child" className="shrink-0 text-xs font-medium text-muted">
@@ -187,7 +192,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   id="active-child"
                   name="childId"
                   defaultValue={context.activeChildId ?? ""}
-                  className="min-w-0 flex-1 rounded-lg border border-[color:var(--glass-line)] bg-surface px-2 py-1.5 text-xs font-medium"
+                  className="min-w-0 flex-1 rounded-full border-0 bg-surface px-2.5 py-1.5 text-xs font-medium"
                 >
                   {context.children.map((child) => (
                     <option key={child.id} value={child.id}>
@@ -205,7 +210,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </header>
         <AiAssistant role={context.role} userName={context.user.name} />
 
-        <main className="fade-up mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 sm:px-6 lg:pb-10">{children}</main>
+        <main className="fade-up mx-auto w-full max-w-7xl flex-1 px-4 py-5 pb-28 sm:px-6 sm:py-6 lg:pb-10">{children}</main>
 
         <BottomNav items={primary} />
       </div>

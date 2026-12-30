@@ -54,7 +54,7 @@ type DragState = {
   tabs: HTMLElement[];
 };
 
-const PAD_REM = 0.375;
+const PAD_REM = 0.3125;
 
 /**
  * Floating Liquid Glass pill. The lens is a real object: it follows the finger
@@ -110,7 +110,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
         return;
       }
       m.v = Math.max(-14, Math.min(14, velocity));
-      const stiffness = 210;
+      const stiffness = 240;
       const damping = 26;
       let last = performance.now();
       const step = (now: number) => {
@@ -199,7 +199,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }
 
-    const pull = 1 + Math.min(0.16, Math.abs(x - Math.round(x)) * 0.3);
+    const pull = 1 + Math.min(0.18, Math.abs(x - Math.round(x)) * 0.34);
     paint(x, pull);
 
     for (let index = 0; index < state.tabs.length; index += 1) {
@@ -244,7 +244,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
     <nav
       aria-label="Primary navigation"
       data-drag={dragging ? "true" : undefined}
-      className="bottom-nav fixed bottom-[calc(env(safe-area-inset-bottom,0rem)+0.85rem)] left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-full lg:hidden"
+      className="bottom-nav fixed bottom-[calc(env(safe-area-inset-bottom,0rem)+0.75rem)] left-1/2 z-40 w-[calc(100%-2rem)] max-w-[27rem] -translate-x-1/2 rounded-full lg:hidden"
     >
       <ul
         ref={trackRef}
@@ -259,14 +259,14 @@ export function BottomNav({ items }: { items: NavItem[] }) {
             drag.current.suppressClick = false;
           }
         }}
-        className="relative flex items-stretch py-1.5"
+        className="relative flex items-stretch p-[0.3125rem]"
       >
         <span
           ref={capsuleRef}
           aria-hidden="true"
           className={`nav-capsule ${activeIndex >= 0 || dragging ? "" : "invisible"}`}
           style={{
-            width: `calc((100% - 0.75rem) / ${items.length})`,
+            width: `calc((100% - 0.625rem) / ${items.length})`,
             transform: `translate3d(${initialIndex * 100}%, 0, 0)`,
           }}
         />
@@ -280,16 +280,22 @@ export function BottomNav({ items }: { items: NavItem[] }) {
                 draggable={false}
                 aria-current={active ? "page" : undefined}
                 title={item.label}
-                className="press relative z-10 flex min-h-14 items-center justify-center rounded-[1.35rem]"
+                className="relative z-10 flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full px-1"
               >
                 <span
-                  className={`nav-tab-icon grid h-10 w-10 place-items-center rounded-full ${
+                  className={`nav-tab-icon grid h-8 w-8 place-items-center rounded-full ${
                     active ? "nav-icon-on" : "text-muted"
                   }`}
                 >
-                  <Icon name={item.icon} size={22} />
+                  <Icon name={item.icon} size={21} />
                 </span>
-                <span className="sr-only">{item.label}</span>
+                <span
+                  className={`nav-tab-label text-[0.6875rem] font-semibold leading-none ${
+                    active ? "text-primary-deep" : "text-muted"
+                  }`}
+                >
+                  {item.label}
+                </span>
               </Link>
             </li>
           );
@@ -333,10 +339,10 @@ export function MobileMenuButton({ items }: { items: NavItem[] }) {
         onClick={(event) => {
           if (event.target === dialogRef.current) setOpen(false);
         }}
-        className="menu-sheet glass-strong fixed inset-x-0 top-0 m-0 w-full max-w-none rounded-b-[2rem] border-x-0 border-t-0 p-0 text-ink backdrop:bg-[#08161c]/40 sm:top-5 sm:mx-auto sm:w-[calc(100%-2rem)] sm:max-w-md sm:rounded-[2rem]"
+        className="menu-sheet glass-strong fixed inset-x-0 top-0 m-0 w-full max-w-none rounded-b-[2rem] p-0 text-ink backdrop:bg-[#08161c]/40 sm:top-5 sm:mx-auto sm:w-[calc(100%-2rem)] sm:max-w-md sm:rounded-[2rem]"
         aria-label="All modules"
       >
-        <div className="flex items-center justify-between border-b border-[color:var(--glass-line)] px-5 py-3.5">
+        <div className="flex items-center justify-between px-5 py-4">
           <span className="font-display text-lg">All modules</span>
           <button
             type="button"

@@ -152,7 +152,7 @@ export default async function StaffPage({
                               duties.map((duty) => (
                                 <span
                                   key={duty}
-                                  className="rounded-full border border-[color:var(--glass-line)] bg-surface-2/60 px-2.5 py-0.5 text-xs text-muted"
+                                  className="rounded-full bg-surface-2/70 px-2.5 py-1 text-[0.6875rem] text-muted"
                                 >
                                   {duty}
                                 </span>

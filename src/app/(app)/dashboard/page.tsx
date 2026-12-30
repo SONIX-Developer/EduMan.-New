@@ -45,10 +45,10 @@ function QuickAction({ href, icon, label }: { href: string; icon: IconName; labe
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 rounded-xl border border-[color:var(--glass-line)] bg-surface-2/50 px-3 py-2.5 text-sm font-medium text-ink transition-colors hover:border-primary/40 hover:bg-surface-2"
+      className="tile flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-ink sm:text-sm"
     >
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-primary-deep">
-        <Icon name={icon} size={17} />
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-deep">
+        <Icon name={icon} size={16} />
       </span>
       {label}
     </Link>
@@ -177,22 +177,29 @@ async function OwnerDashboard({ context }: { context: Context }) {
         />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-6">
+      <div className="mt-5 grid gap-5 xl:grid-cols-[1.4fr_1fr]">
+        <div className="space-y-5">
           <Card>
-            <CardHeader
-              title="Action required"
-              description={`${pendingActions} item${pendingActions === 1 ? "" : "s"} need attention`}
-              icon="alert"
-            />
             {pendingActions === 0 ? (
-              <EmptyState
-                icon="check-circle"
-                title="Nothing pending"
-                description="Today's registers are finalised and no requests are waiting."
-              />
+              <div className="flex items-center gap-3.5 px-4 py-4 sm:px-5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+                  <Icon name="check-circle" size={20} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink">All caught up</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted">
+                    Registers are finalised and no requests are waiting.
+                  </p>
+                </div>
+              </div>
             ) : (
-              <ul className="divide-y divide-line">
+              <>
+                <CardHeader
+                  title="Action required"
+                  description={`${pendingActions} item${pendingActions === 1 ? "" : "s"} need attention`}
+                  icon="alert"
+                />
+                <ul className="divide-y divide-line">
                 {draftRegisters.map((register) => (
                   <li key={register.id} className="flex items-center justify-between gap-3 px-4 py-3">
                     <div>
@@ -232,7 +239,8 @@ async function OwnerDashboard({ context }: { context: Context }) {
                     </Link>
                   </li>
                 ) : null}
-              </ul>
+                </ul>
+              </>
             )}
           </Card>
 
@@ -258,21 +266,20 @@ async function OwnerDashboard({ context }: { context: Context }) {
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-5">
           <Card>
             <CardHeader title="Quick actions" icon="plus" />
-            <div className="space-y-2 p-4">
-              <QuickAction href="/students/new" icon="users" label="Add a student" />
+            <div className="grid grid-cols-2 gap-2 p-4 pt-2">
               <QuickAction href="/batches" icon="layers" label="Create a batch" />
-              <QuickAction href="/fees/record" icon="wallet" label="Record a fee payment" />
               <QuickAction href="/circulars" icon="megaphone" label="Post a circular" />
               <QuickAction href="/staff" icon="user" label="Invite staff" />
+              <QuickAction href="/reports" icon="download" label="Open reports" />
             </div>
           </Card>
 
           <Card>
             <CardHeader title="Fee health" icon="wallet" />
-            <div className="space-y-3 p-4 text-sm">
+            <div className="space-y-3 p-4 pt-2 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-muted">Total billed</span>
                 <span className="font-semibold text-ink">{formatINR(billed)}</span>
@@ -408,8 +415,8 @@ async function TeacherDashboard({ context }: { context: Context }) {
         />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.3fr_1fr]">
-        <div className="space-y-6">
+      <div className="mt-5 grid gap-5 xl:grid-cols-[1.3fr_1fr]">
+        <div className="space-y-5">
           <Card>
             <CardHeader title="Today's schedule" description={weekdayName(dayOfWeek)} icon="calendar" />
             {schedule.length === 0 ? (
@@ -472,14 +479,14 @@ async function TeacherDashboard({ context }: { context: Context }) {
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-5">
           <Card>
             <CardHeader title="Quick actions" icon="plus" />
-            <div className="space-y-2 p-4">
-              <QuickAction href="/homework" icon="book" label="Post classwork or homework" />
-              <QuickAction href="/exams" icon="chart" label="Enter exam marks" />
-              <QuickAction href="/queries" icon="message" label="Reply to parent queries" />
-              <QuickAction href="/timetable" icon="calendar" label="View my timetable" />
+            <div className="grid grid-cols-2 gap-2 p-4 pt-2">
+              <QuickAction href="/homework" icon="book" label="Post work" />
+              <QuickAction href="/exams" icon="chart" label="Enter marks" />
+              <QuickAction href="/queries" icon="message" label="Reply to queries" />
+              <QuickAction href="/timetable" icon="calendar" label="My timetable" />
             </div>
           </Card>
 
@@ -704,7 +711,7 @@ async function ParentDashboard({ context }: { context: Context }) {
             <Link
               key={tile.href + tile.label}
               href={tile.href}
-              className="rounded border border-line bg-surface px-3 py-3 transition-colors hover:border-primary/40 hover:bg-surface-2"
+              className="tile px-3 py-3"
             >
               <Icon name={tile.icon} size={19} className="text-primary" />
               <p className="mt-2 text-xs font-semibold text-ink">{tile.label}</p>
@@ -714,7 +721,7 @@ async function ParentDashboard({ context }: { context: Context }) {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+      <div className="mt-5 grid gap-5 lg:grid-cols-3">
         <Card>
           <CardHeader title="Today's timetable" icon="calendar" action={<Link href="/timetable" className="link text-xs">View all</Link>} />
           {schedule.length === 0 ? (

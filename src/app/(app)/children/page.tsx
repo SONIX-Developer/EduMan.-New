@@ -164,7 +164,7 @@ export default async function ChildrenPage({
                 </div>
               </div>
             </div>
-            <dl className="grid gap-x-6 gap-y-3 border-t border-line px-4 py-4 text-sm sm:grid-cols-2">
+            <dl className="grid gap-x-6 gap-y-3 px-4 py-4 text-sm sm:grid-cols-2">
               <div><dt className="text-xs text-muted">Admission no.</dt><dd>{child.admissionNo ?? "—"}</dd></div>
               <div><dt className="text-xs text-muted">Roll no.</dt><dd>{child.rollNo ?? "—"}</dd></div>
               <div><dt className="text-xs text-muted">Date of birth</dt><dd>{formatDate(child.dateOfBirth)}</dd></div>
@@ -173,7 +173,7 @@ export default async function ChildrenPage({
               <div><dt className="text-xs text-muted">Guardian email</dt><dd className="truncate">{child.guardianEmail}</dd></div>
               <div className="sm:col-span-2"><dt className="text-xs text-muted">Address</dt><dd>{child.address ?? "—"}</dd></div>
             </dl>
-            <div className="flex flex-wrap gap-2 border-t border-line p-4">
+            <div className="flex flex-wrap gap-2 p-4 pt-1">
               <Link href="/attendance" className="btn-secondary btn-sm">Attendance</Link>
               <Link href="/fees" className="btn-secondary btn-sm">Fees</Link>
               <Link href="/timetable" className="btn-secondary btn-sm">Timetable</Link>
@@ -189,7 +189,7 @@ export default async function ChildrenPage({
               ) : (
                 <ul className="space-y-2">
                   {corrections.map((request) => (
-                    <li key={request.id} className="flex items-center justify-between gap-2 rounded border border-line bg-surface-2 px-3 py-2">
+                    <li key={request.id} className="flex items-center justify-between gap-2 rounded-2xl bg-surface-2 px-3 py-2.5">
                       <div>
                         <p className="text-xs font-medium text-ink">{request.field}</p>
                         <p className="text-[0.6875rem] text-muted">{request.newValue}</p>
@@ -201,7 +201,7 @@ export default async function ChildrenPage({
                   ))}
                 </ul>
               )}
-              <form action={requestCorrection} className="space-y-3 border-t border-line pt-3">
+              <form action={requestCorrection} className="space-y-3 pt-2">
                 <input type="hidden" name="studentId" value={child.id} />
                 <Field label="Field to correct" htmlFor="correction-field" required>
                   <select id="correction-field" name="field" required className="input" defaultValue="guardianPhone">

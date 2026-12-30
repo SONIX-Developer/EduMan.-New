@@ -191,7 +191,7 @@ export default async function InstitutePage({
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="flex items-center gap-3 rounded-xl border border-[color:var(--glass-line)] bg-surface-2/50 px-3 py-2.5 transition hover:border-primary/40 hover:bg-surface-2"
+                  className="tile flex items-center gap-3 px-3.5 py-3"
                 >
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-deep">
                     <Icon name={link.icon} size={18} />

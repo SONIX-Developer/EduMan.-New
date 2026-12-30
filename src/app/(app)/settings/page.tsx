@@ -81,7 +81,7 @@ export default async function SettingsPage({
                   <input id="org-logo" name="logo" type="file" accept=".png,.jpg,.jpeg,.webp" className="input py-1.5 file:mr-2 file:rounded-lg file:border-0 file:bg-primary-soft file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-primary-deep" />
                 </Field>
                 {context.organisation.logoKey ? (
-                  <div className="flex items-center gap-3 rounded border border-line p-3">
+                  <div className="flex items-center gap-3 rounded-2xl bg-surface-2/70 p-3">
                     <Image
                       src={`/api/files/${context.organisation.logoKey}`}
                       alt="Current institute logo"
@@ -106,7 +106,7 @@ export default async function SettingsPage({
                 <div><dt className="text-xs text-muted">Email</dt><dd className="truncate">{context.organisation.email ?? "—"}</dd></div>
                 <div className="sm:col-span-2"><dt className="text-xs text-muted">Address</dt><dd>{context.organisation.address ?? "—"}</dd></div>
               </dl>
-              <p className="border-t border-line px-4 py-3 text-xs text-muted">
+              <p className="px-4 py-3 text-xs text-muted">
                 Only an Owner / Principal can change institute details.
               </p>
             </Card>
@@ -142,7 +142,7 @@ export default async function SettingsPage({
                 <button type="submit" className="btn-secondary w-full">Request leave</button>
               </form>
               {myLeave.length > 0 ? (
-                <ul className="divide-y divide-line border-t border-line">
+                <ul className="divide-y divide-line">
                   {myLeave.map((request) => (
                     <li key={request.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
                       <div>
@@ -171,7 +171,7 @@ export default async function SettingsPage({
                 <dd className="mt-1"><Badge tone="primary">{ROLE_LABELS[context.role]}</Badge></dd>
               </div>
             </dl>
-            <div className="border-t border-line p-4 text-xs text-muted">
+            <div className="p-4 text-xs text-muted">
               <p>To change your password, sign out and use the “Forgot password” link on the sign-in page.</p>
             </div>
           </Card>

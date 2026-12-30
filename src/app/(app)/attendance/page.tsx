@@ -278,7 +278,7 @@ async function ParentAttendance({ context, month }: { context: Context; month?: 
       </div>
 
       <Card className="mt-6 overflow-hidden">
-        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+        <div className="flex items-center justify-between px-4 py-4">
           <Link href={`/attendance?month=${prev}`} className="btn-ghost btn-sm" aria-label="Previous month">
             <Icon name="chevron-right" size={16} className="rotate-180" />
             {prev}
@@ -335,7 +335,7 @@ async function ParentAttendance({ context, month }: { context: Context; month?: 
               );
             })}
           </div>
-          <div className="mt-4 flex flex-wrap gap-3 border-t border-line pt-3 text-[0.6875rem] text-muted">
+          <div className="mt-4 flex flex-wrap gap-3 text-[0.6875rem] text-muted">
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-accent-soft" /> Present</span>
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-red-200" /> Absent</span>
             <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-amber-200" /> Late</span>

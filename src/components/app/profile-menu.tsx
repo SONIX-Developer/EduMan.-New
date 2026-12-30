@@ -169,7 +169,7 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
         aria-haspopup="dialog"
         title="Your profile"
       >
-        <span className="rounded-full ring-2 ring-white/70 transition group-hover:ring-primary/40 dark:ring-white/10">
+        <span className="rounded-full transition group-hover:opacity-90">
           <Avatar first={parts[0] ?? "?"} last={parts[1]} src={photoSrc} size="sm" />
         </span>
       </button>
@@ -186,9 +186,9 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
             role="dialog"
             aria-modal="true"
             aria-label="Your profile"
-            className="menu-sheet glass-strong fixed inset-y-0 right-0 flex w-full max-w-md flex-col rounded-l-3xl border-y-0 border-r-0"
+            className="menu-sheet glass-strong fixed inset-y-0 right-0 flex w-full max-w-md flex-col rounded-l-3xl"
           >
-            <header className="flex items-center justify-between border-b border-[color:var(--glass-line)] px-5 py-4">
+            <header className="flex items-center justify-between px-5 py-4">
               <div>
                 <h2 className="font-display text-xl leading-none text-ink">Your profile</h2>
                 <p className="mt-1 text-xs text-muted">Photo, details, institute and appearance.</p>
@@ -217,10 +217,10 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
               {feedback ? (
                 <div
                   role="status"
-                  className={`flex items-start gap-2 rounded-xl border px-3 py-2.5 text-sm ${
+                  className={`flex items-start gap-2 rounded-2xl px-3.5 py-3 text-sm ${
                     feedback.ok
-                      ? "border-accent/30 bg-accent-soft/50 text-accent"
-                      : "border-danger/30 bg-red-50 text-danger dark:bg-red-950/40"
+                      ? "bg-accent-soft/55 text-accent"
+                      : "bg-red-50 text-danger dark:bg-red-950/40"
                   }`}
                 >
                   <Icon name={feedback.ok ? "check-circle" : "x-circle"} size={17} className="mt-0.5 shrink-0" />
@@ -263,7 +263,7 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
                 </div>
               </section>
 
-              <section className="space-y-2.5 border-t border-[color:var(--glass-line)] pt-5">
+              <section className="space-y-2.5 pt-1">
                 <SectionTitle icon="user">Your details</SectionTitle>
                 <form
                   onSubmit={(event) => {
@@ -300,7 +300,7 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
                 </form>
               </section>
 
-              <section className="space-y-2.5 border-t border-[color:var(--glass-line)] pt-5">
+              <section className="space-y-2.5 pt-1">
                 <SectionTitle icon="building">Institute</SectionTitle>
                 <div className="card flex items-center gap-3 p-3">
                   <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary-soft text-primary-deep">
@@ -369,7 +369,7 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
                 )}
               </section>
 
-              <section className="space-y-2.5 border-t border-[color:var(--glass-line)] pt-5">
+              <section className="space-y-2.5 pt-1">
                 <SectionTitle icon="palette">Appearance</SectionTitle>
                 <div className="grid grid-cols-2 gap-2" role="group" aria-label="Theme">
                   <button
@@ -391,7 +391,7 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
                 </div>
               </section>
 
-              <section className="space-y-2.5 border-t border-[color:var(--glass-line)] pt-5">
+              <section className="space-y-2.5 pt-1">
                 <SectionTitle icon="key">Change password</SectionTitle>
                 <form
                   onSubmit={(event) => {
@@ -455,7 +455,7 @@ export function ProfileMenu({ user, roleLabel, organisation, isOwner }: ProfileM
               </section>
             </div>
 
-            <footer className="border-t border-[color:var(--glass-line)] px-5 py-4">
+            <footer className="px-5 py-4">
               <button
                 type="button"
                 onClick={signOut}

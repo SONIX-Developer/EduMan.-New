@@ -47,7 +47,7 @@ export default async function AuditPage({
       />
 
       <Card>
-        <form className="flex flex-wrap items-end gap-2 border-b border-line p-4">
+        <form className="flex flex-wrap items-end gap-2 p-4">
           <div className="min-w-56 flex-1">
             <label htmlFor="audit-search" className="label">Search</label>
             <input id="audit-search" name="q" defaultValue={q} className="input" placeholder="Action, entity or summary" />
@@ -87,7 +87,7 @@ export default async function AuditPage({
             </table>
           </div>
         )}
-        <p className="border-t border-line px-4 py-3 text-xs text-muted">
+        <p className="px-4 py-3 text-xs text-muted">
           Showing the latest 150 records{q ? " that match your search" : ""}. Audit records are append-only.
         </p>
       </Card>

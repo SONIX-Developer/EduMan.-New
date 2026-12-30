@@ -370,7 +370,7 @@ export default async function StudentsPage({
           </div>
         )}
         {totalCount > 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--glass-line)] px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <p className="text-xs text-muted">
               Showing {(currentPage - 1) * PAGE_SIZE + 1}–
               {Math.min(currentPage * PAGE_SIZE, totalCount)} of {totalCount}

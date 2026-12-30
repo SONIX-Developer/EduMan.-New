@@ -73,7 +73,7 @@ export function AiAssistant({ role, userName }: { role: Role; userName: string }
             aria-modal="true"
             aria-label="AI Assistant"
           >
-            <header className="flex items-center justify-between border-b border-[color:var(--glass-line)] px-4 py-3">
+            <header className="flex items-center justify-between px-4 py-3.5">
               <div>
                 <h2 className="font-display text-lg leading-none text-ink">AI Assistant</h2>
                 <p className="text-xs text-muted">Answers use only records you may see.</p>
@@ -94,7 +94,7 @@ export function AiAssistant({ role, userName }: { role: Role; userName: string }
                         key={index}
                         type="button"
                         onClick={() => void ask(suggestionFor(role, index))}
-                        className="rounded-full border border-[color:var(--glass-line)] bg-surface-2 px-3 py-1.5 text-xs font-medium text-ink transition hover:border-primary/40"
+                        className="tile rounded-full px-3 py-1.5 text-xs font-medium text-ink"
                       >
                         {suggestionFor(role, index)}
                       </button>
@@ -108,7 +108,7 @@ export function AiAssistant({ role, userName }: { role: Role; userName: string }
                     className={
                       message.role === "user"
                         ? "brand-panel max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm"
-                        : "max-w-[90%] whitespace-pre-line rounded-2xl border border-[color:var(--glass-line)] bg-surface-2 px-3.5 py-2 text-sm text-ink"
+                        : "max-w-[90%] whitespace-pre-line rounded-2xl bg-surface-2 px-3.5 py-2.5 text-sm text-ink"
                     }
                   >
                     {message.text}
@@ -121,7 +121,7 @@ export function AiAssistant({ role, userName }: { role: Role; userName: string }
             </div>
 
             <form
-              className="flex items-center gap-2 border-t border-line p-3"
+              className="flex items-center gap-2 p-3 pt-2"
               onSubmit={(event) => {
                 event.preventDefault();
                 void ask(draft);

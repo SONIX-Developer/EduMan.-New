@@ -102,7 +102,7 @@ export function AttendanceSheet({
       )}
 
       <div className="card overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="success">P {tally.present}</Badge>
             <Badge tone="danger">A {tally.absent}</Badge>
@@ -169,10 +169,10 @@ export function AttendanceSheet({
                         onClick={() => setStatus(student.id, button.value)}
                         aria-pressed={active}
                         aria-label={`${button.label} for ${student.name}`}
-                        className={`h-9 w-9 rounded border text-xs font-bold transition-colors disabled:opacity-60 ${
+                        className={`h-9 w-9 rounded-full text-xs font-bold transition-colors disabled:opacity-60 ${
                           active
-                            ? `${button.className} border-transparent`
-                            : "border-line bg-surface text-muted hover:bg-surface-2"
+                            ? button.className
+                            : "bg-surface-2 text-muted hover:bg-surface"
                         }`}
                       >
                         {button.short}
@@ -186,7 +186,7 @@ export function AttendanceSheet({
         </ul>
 
         {!finalised ? (
-          <div className="sticky bottom-16 z-20 flex flex-col gap-2 border-t border-line bg-surface p-3 sm:flex-row sm:items-center sm:justify-between lg:bottom-0">
+          <div className="sticky bottom-16 z-20 flex flex-col gap-2 rounded-3xl bg-surface p-3 sm:flex-row sm:items-center sm:justify-between lg:bottom-0">
             <form action={saveAttendance}>
               <input type="hidden" name="batchId" value={batchId} />
               <input type="hidden" name="date" value={date} />
@@ -216,11 +216,11 @@ export function AttendanceSheet({
       <dialog
         ref={dialogRef}
         onClose={() => setOpen(false)}
-        className="w-[calc(100%-2rem)] max-w-md rounded-lg border border-line bg-surface p-0 text-ink backdrop:bg-black/40"
+        className="glass-strong w-[calc(100%-2rem)] max-w-md rounded-3xl p-0 text-ink backdrop:bg-black/40"
       >
         {open ? (
           <div>
-            <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <div className="flex items-center justify-between px-4 py-4">
               <h2 className="text-sm font-semibold">Finalise {batchName}?</h2>
               <button type="button" onClick={() => dialogRef.current?.close()} className="btn-ghost min-h-8 px-2" aria-label="Close">
                 <Icon name="close" size={18} />
@@ -238,7 +238,7 @@ export function AttendanceSheet({
                 {tally.unmarked > 0 ? <Badge tone="neutral">Unmarked {tally.unmarked}</Badge> : null}
               </div>
             </div>
-            <form action={saveAttendance} className="flex justify-end gap-2 border-t border-line px-4 py-3">
+            <form action={saveAttendance} className="flex justify-end gap-2 px-4 py-4">
               <input type="hidden" name="batchId" value={batchId} />
               <input type="hidden" name="date" value={date} />
               <input type="hidden" name="intent" value="finalise" />

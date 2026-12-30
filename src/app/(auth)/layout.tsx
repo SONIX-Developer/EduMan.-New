@@ -12,8 +12,13 @@ const points = [
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1fr_0.9fr]">
-      <aside className="brand-panel relative hidden flex-col justify-between overflow-hidden p-10 lg:flex">
+    <div className="relative grid min-h-dvh lg:grid-cols-[1fr_0.9fr]">
+      <div aria-hidden="true" className="app-ambient">
+        <span className="ambient-a" />
+        <span className="ambient-b" />
+        <span className="ambient-c" />
+      </div>
+      <aside className="brand-panel relative z-10 hidden flex-col justify-between overflow-hidden p-10 lg:flex">
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-emerald-300/15 blur-3xl" />
         <Link href="/" className="flex items-center gap-3">
@@ -48,7 +53,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </p>
       </aside>
 
-      <main className="flex flex-col">
+      <main className="relative z-10 flex flex-col">
         <div className="glass mx-2 mt-2 flex items-center justify-between rounded-[2rem] px-4 py-3 lg:hidden">
           <Link href="/" className="flex items-center gap-2.5">
             <Image src="/images/eduman-logo-symbol.png" alt="" width={48} height={48} className="h-11 w-11 object-contain" />
@@ -62,7 +67,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </div>
         </div>
         <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8">
-          <div className="glass fade-up w-full max-w-md rounded-[2rem] p-5 sm:p-7">{children}</div>
+          <div className="card card-static fade-up w-full max-w-md rounded-[2rem] p-5 sm:p-7">{children}</div>
         </div>
       </main>
     </div>

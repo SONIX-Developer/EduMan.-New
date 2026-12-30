@@ -168,7 +168,7 @@ export default async function ExamDetailPage({
               </tbody>
             </table>
           </div>
-          <div className="grid grid-cols-3 gap-3 border-t border-line p-4 text-center">
+          <div className="grid grid-cols-3 gap-3 p-4 text-center">
             <div>
               <p className="text-xs text-muted">Total</p>
               <p className="text-lg font-bold">{totalMarks} / {totalMax}</p>
@@ -304,7 +304,7 @@ export default async function ExamDetailPage({
                       <input type="hidden" name="examSubjectId" value={examSubject.id} />
                       <div className="grid gap-2 sm:grid-cols-2">
                         {roster.map((student) => (
-                          <label key={student.id} className="flex items-center justify-between gap-3 rounded border border-line px-3 py-2">
+                          <label key={student.id} className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2/60 px-3 py-2.5">
                             <span className="min-w-0">
                               <span className="block truncate text-sm text-ink">{student.firstName} {student.lastName}</span>
                               <span className="block font-mono text-[0.625rem] text-muted">{student.uid}</span>

@@ -53,8 +53,13 @@ const roles = [
 
 export default function LandingPage() {
   return (
-    <div className="min-h-dvh bg-canvas">
-      <header className="glass sticky top-2 z-30 mx-2 mt-2 rounded-[2rem] sm:top-3 sm:mx-4 sm:mt-3">
+    <div className="relative min-h-dvh bg-canvas">
+      <div aria-hidden="true" className="app-ambient">
+        <span className="ambient-a" />
+        <span className="ambient-b" />
+        <span className="ambient-c" />
+      </div>
+      <header className="glass sticky top-2 z-30 mx-2 mt-2 rounded-[1.75rem] sm:top-3 sm:mx-4 sm:mt-3 sm:rounded-[2rem]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             <Image
@@ -87,13 +92,11 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <main>
-        <section className="relative overflow-hidden border-b border-[color:var(--glass-line)]">
-          <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-emerald-200/30 blur-3xl dark:bg-emerald-500/10" />
-          <div className="pointer-events-none absolute -left-24 top-24 h-80 w-80 rounded-full bg-sky-200/40 blur-3xl dark:bg-sky-500/10" />
+      <main className="relative z-10">
+        <section className="relative overflow-hidden">
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
             <div>
-              <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-1 text-xs font-semibold text-muted">
+              <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-muted">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                 Multi-institute · India-ready · Free to start
               </p>
@@ -114,7 +117,7 @@ export default function LandingPage() {
                   Sign in to EduMan
                 </Link>
               </div>
-              <dl className="mt-9 grid max-w-lg grid-cols-3 gap-4 border-t border-line pt-5">
+              <dl className="mt-9 grid max-w-lg grid-cols-3 gap-4">
                 <div>
                   <dt className="text-xs text-muted">Roles</dt>
                   <dd className="mt-0.5 text-sm font-semibold text-ink">Owner · Teacher · Parent</dd>
@@ -131,8 +134,8 @@ export default function LandingPage() {
             </div>
 
             <div className="relative mx-auto w-full max-w-md">
-              <div className="card overflow-hidden p-0 shadow-pop">
-                <div className="brand-panel flex items-center justify-between border-b border-line px-5 py-4">
+              <div className="card card-static overflow-hidden p-0">
+                <div className="brand-panel flex items-center justify-between px-5 py-4">
                   <div>
                     <p className="text-xs text-white/70">Today · Attendance</p>
                     <p className="font-semibold">Class 8 · Section A</p>
@@ -167,14 +170,9 @@ export default function LandingPage() {
                     </li>
                   ))}
                 </ul>
-                <div className="border-t border-line bg-surface-2 px-5 py-3 text-xs text-muted">
+                <div className="bg-surface-2 px-5 py-3 text-xs text-muted">
                   Draft stays private until a teacher reviews and finalises it.
                 </div>
-              </div>
-              <div className="glass-strong absolute -bottom-5 -left-4 hidden w-52 rounded-2xl p-3 sm:block">
-                <p className="text-xs text-muted">Fees this month</p>
-                <p className="mt-1 text-xl font-bold text-ink">₹1,24,500</p>
-                <p className="mt-0.5 text-xs font-medium text-accent">+12% vs last month</p>
               </div>
             </div>
           </div>
@@ -200,7 +198,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="roles" className="border-y border-[color:var(--glass-line)] bg-surface/40 backdrop-blur-sm">
+        <section id="roles" className="bg-surface/40">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <div className="max-w-2xl">
               <h2 className="font-display text-3xl text-ink sm:text-4xl">One workspace for each role</h2>
@@ -246,7 +244,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-[color:var(--glass-line)] bg-surface/40 backdrop-blur-sm">
+      <footer className="relative z-10 bg-surface/40">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-muted sm:flex-row sm:px-6">
           <p>© {new Date().getFullYear()} EduMan. Manage Every Student.</p>
           <div className="flex items-center gap-4">

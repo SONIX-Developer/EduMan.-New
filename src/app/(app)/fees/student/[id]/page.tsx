@@ -158,7 +158,7 @@ export default async function StudentLedgerPage({
                           <summary className="cursor-pointer text-xs font-medium text-primary">
                             Adjust discount or fine
                           </summary>
-                          <form action={adjustFeeAccount} className="mt-2 grid gap-2 rounded border border-line bg-surface-2 p-3 sm:grid-cols-2">
+                          <form action={adjustFeeAccount} className="mt-2 grid gap-2 rounded-2xl bg-surface-2 p-3 sm:grid-cols-2">
                             <input type="hidden" name="accountId" value={account.id} />
                             <input type="hidden" name="studentId" value={student.id} />
                             <Field label="Discount (₹)" htmlFor={`discount-${account.id}`}>
@@ -211,7 +211,7 @@ export default async function StudentLedgerPage({
                       {context.role === "owner" && payment.status === "paid" ? (
                         <details className="relative">
                           <summary className="btn-ghost btn-sm cursor-pointer text-danger">Void</summary>
-                          <form action={voidPayment} className="mt-2 w-full space-y-2 rounded-xl border border-[color:var(--glass-line)] bg-surface p-3">
+                          <form action={voidPayment} className="mt-2 w-full space-y-2 rounded-2xl bg-surface p-3">
                             <input type="hidden" name="paymentId" value={payment.id} />
                             <Field label="Void reason" htmlFor={`void-m-${payment.id}`} required>
                               <input id={`void-m-${payment.id}`} name="reason" required minLength={3} className="input" />
@@ -250,7 +250,7 @@ export default async function StudentLedgerPage({
                             {context.role === "owner" && payment.status === "paid" ? (
                               <details className="relative">
                                 <summary className="btn-ghost btn-sm cursor-pointer text-danger">Void</summary>
-                                <form action={voidPayment} className="absolute right-0 z-20 mt-1 w-56 space-y-2 rounded border border-line bg-surface p-3 shadow-pop">
+                                <form action={voidPayment} className="absolute right-0 z-20 mt-1 w-56 space-y-2 rounded-2xl bg-surface p-3 shadow-pop">
                                   <input type="hidden" name="paymentId" value={payment.id} />
                                   <Field label="Void reason" htmlFor={`void-${payment.id}`} required>
                                     <input id={`void-${payment.id}`} name="reason" required minLength={3} className="input" />

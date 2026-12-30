@@ -190,7 +190,7 @@ export default async function StudentDetailPage({
                 </div>
               </div>
             </div>
-            <dl className="grid gap-x-6 gap-y-3 border-t border-line px-4 py-4 text-sm sm:grid-cols-2">
+            <dl className="grid gap-x-6 gap-y-3 px-4 py-4 text-sm sm:grid-cols-2">
               <div>
                 <dt className="text-xs text-muted">Admission / GR no.</dt>
                 <dd className="font-mono">{student.admissionNo ?? "—"}</dd>
@@ -336,7 +336,7 @@ export default async function StudentDetailPage({
             )}
 
             {canManageLinks(context.membership) ? (
-              <form action={inviteParent} className="space-y-3 border-t border-line p-4">
+              <form action={inviteParent} className="space-y-3 p-4 pt-2">
                 <input type="hidden" name="studentId" value={student.id} />
                 <Field label="Invite guardian by email" htmlFor="invite-parent-email">
                   <input
@@ -353,11 +353,11 @@ export default async function StudentDetailPage({
             ) : null}
 
             {pendingInvites.length > 0 ? (
-              <div className="border-t border-line p-4">
+              <div className="p-4 pt-2">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Pending invitations</p>
                 <ul className="space-y-2">
                   {pendingInvites.map((invite) => (
-                    <li key={invite.id} className="rounded border border-line bg-surface-2 p-2.5">
+                    <li key={invite.id} className="rounded-2xl bg-surface-2 px-3 py-2.5">
                       <p className="truncate text-xs font-medium text-ink">{invite.email}</p>
                       <p className="text-[0.6875rem] text-muted">Expires {formatDate(invite.expiresAt)}</p>
                       <div className="mt-2">

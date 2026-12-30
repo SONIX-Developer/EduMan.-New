@@ -224,7 +224,7 @@ describe("End-to-end critical workflows", () => {
           )
           .limit(3);
 
-        expect(studentRows.length).toBeGreaterThanOrEqual(links.length);
+        expect(studentRows.length).toBeGreaterThanOrEqual(Math.min(3, links.length));
         studentRows.forEach((student) => {
           expect(student.guardianEmail).toContain("@eduman.local");
         });

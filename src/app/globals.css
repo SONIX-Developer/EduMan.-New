@@ -18,35 +18,58 @@
   --color-warning: #b45309;
   --color-success: #1f7a4d;
 
+  /* Motion tokens (Emil Kowalski's animate skill). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
   /* Glass material. Three blur sizes only, and none of them animate.
      Every surface is one flat translucent tone. No gradients. */
   --blur-content: 1.125rem;
-  --blur-float: 1.5rem;
+  --blur-float: 1.75rem;
   --blur-control: 0.875rem;
 
-  --glass-bg: rgba(255, 255, 255, 0.54);
-  --glass-bg-strong: rgba(255, 255, 255, 0.78);
-  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-bg: rgba(255, 255, 255, 0.46);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.58);
   --glass-line: rgba(16, 40, 56, 0.07);
   --glass-highlight: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.9),
     inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.22);
-  /* Edge: a lit bevel on the top left and a counter light on the bottom right. */
-  --glass-rim: inset 0.0625rem 0.125rem 0.0625rem -0.0625rem rgba(255, 255, 255, 0.95),
-    inset -0.0625rem -0.125rem 0.0625rem -0.0625rem rgba(255, 255, 255, 0.55),
-    inset 0 0 0 0.0625rem rgba(255, 255, 255, 0.4);
-  /* The selected tab: a clear glass capsule with a bright rim. */
-  --nav-capsule-bg: rgba(255, 255, 255, 0.86);
-  --nav-capsule-shadow: inset 0 0.0625rem 0 #ffffff, inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.7),
-    inset 0.0625rem 0 0 rgba(255, 255, 255, 0.9), inset -0.0625rem 0 0 rgba(255, 255, 255, 0.9),
-    0 0 0 0.09375rem rgba(255, 255, 255, 0.85),
-    0 0.5rem 1.125rem -0.625rem rgba(13, 38, 54, 0.5),
-    0 0 1.5rem -0.2rem rgba(22, 101, 127, 0.4);
-  --glass-shadow: 0 1.25rem 3rem -1.875rem rgba(13, 38, 54, 0.3),
+  /* Specular rim: light on the top and left, a counter light on the bottom right.
+     It is light, not a stroke. No glass surface has a border. */
+  --glass-rim: inset 0 0.0625rem 0.0625rem rgba(255, 255, 255, 0.94),
+    inset 0 -0.0625rem 0.0625rem rgba(255, 255, 255, 0.26),
+    inset 0.0625rem 0 0.0625rem rgba(255, 255, 255, 0.46),
+    inset -0.0625rem 0 0.0625rem rgba(255, 255, 255, 0.36);
+  /* Liquid Glass lens: a clear capsule with a bright top edge and soft refraction. */
+  --nav-capsule-bg: rgba(255, 255, 255, 0.5);
+  --nav-capsule-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.98),
+    inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.46),
+    inset 0.0625rem 0 0 rgba(255, 255, 255, 0.78),
+    inset -0.0625rem 0 0 rgba(255, 255, 255, 0.56),
+    0 0.375rem 0.875rem -0.5rem rgba(13, 38, 54, 0.38),
+    0 0 1.125rem -0.25rem rgba(22, 101, 127, 0.24);
+  --nav-capsule-drag-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 1),
+    inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.55),
+    0 0.5rem 1.125rem -0.5rem rgba(13, 38, 54, 0.42),
+    0 0 1.5rem -0.125rem rgba(22, 101, 127, 0.36);
+  --nav-bar-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.95),
+    inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.3),
+    inset 0.0625rem 0 0 rgba(255, 255, 255, 0.42),
+    inset -0.0625rem 0 0 rgba(255, 255, 255, 0.34),
+    0 1.5rem 3rem -1.25rem rgba(13, 38, 54, 0.36),
+    0 0.5rem 1.125rem -0.625rem rgba(13, 38, 54, 0.14);
+  --glass-shadow: 0 1.25rem 3rem -1.75rem rgba(13, 38, 54, 0.26),
     0 0.125rem 0.625rem -0.25rem rgba(13, 38, 54, 0.06);
-  --pop-shadow: 0 1.875rem 4.375rem -1.5rem rgba(13, 38, 54, 0.32),
-    0 0.375rem 1.25rem -0.5rem rgba(13, 38, 54, 0.1);
-  --card-bg: rgba(255, 255, 255, 0.56);
-  --bottom-nav-bg: rgba(255, 255, 255, 0.52);
+  --pop-shadow: 0 1.75rem 4rem -1.5rem rgba(13, 38, 54, 0.28),
+    0 0.5rem 1.125rem -0.5rem rgba(13, 38, 54, 0.1);
+  --card-bg: rgba(255, 255, 255, 0.7);
+  --card-bg-hover: rgba(255, 255, 255, 0.86);
+  --card-shadow: 0 0.125rem 0.5rem -0.125rem rgba(13, 38, 54, 0.05),
+    0 1rem 2.125rem -1.25rem rgba(13, 38, 54, 0.16);
+  --card-pop-shadow: 0 0.25rem 0.75rem -0.25rem rgba(13, 38, 54, 0.08),
+    0 1.75rem 3.25rem -1.25rem rgba(13, 38, 54, 0.24);
+  --bottom-nav-bg: rgba(255, 255, 255, 0.38);
+  --field-bg: rgba(255, 255, 255, 0.64);
   --btn-bg: #16657f;
   --btn-bg-hover: #1c7594;
   --brand-panel: #17586f;
@@ -69,26 +92,44 @@
   --color-warning: #f6c468;
   --color-success: #7ee0ac;
 
-  --glass-bg: rgba(29, 35, 43, 0.6);
-  --glass-bg-strong: rgba(24, 29, 36, 0.82);
+  --glass-bg: rgba(26, 32, 40, 0.5);
+  --glass-bg-strong: rgba(22, 27, 34, 0.76);
   --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-line: rgba(255, 255, 255, 0.08);
+  --glass-line: rgba(255, 255, 255, 0.085);
   --glass-highlight: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.1),
     inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.03);
-  --glass-rim: inset 0.0625rem 0.125rem 0.0625rem -0.0625rem rgba(255, 255, 255, 0.34),
-    inset -0.0625rem -0.125rem 0.0625rem -0.0625rem rgba(255, 255, 255, 0.12),
-    inset 0 0 0 0.0625rem rgba(255, 255, 255, 0.1);
-  --nav-capsule-bg: rgba(255, 255, 255, 0.2);
-  --nav-capsule-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.6), inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.16),
-    inset 0.0625rem 0 0 rgba(255, 255, 255, 0.3), inset -0.0625rem 0 0 rgba(255, 255, 255, 0.3),
-    0 0 0 0.09375rem rgba(255, 255, 255, 0.34),
+  --glass-rim: inset 0 0.0625rem 0.0625rem rgba(255, 255, 255, 0.22),
+    inset 0 -0.0625rem 0.0625rem rgba(255, 255, 255, 0.05),
+    inset 0.0625rem 0 0.0625rem rgba(255, 255, 255, 0.12),
+    inset -0.0625rem 0 0.0625rem rgba(255, 255, 255, 0.08);
+  --nav-capsule-bg: rgba(255, 255, 255, 0.16);
+  --nav-capsule-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.5),
+    inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.14),
+    inset 0.0625rem 0 0 rgba(255, 255, 255, 0.28),
+    inset -0.0625rem 0 0 rgba(255, 255, 255, 0.2),
+    0 0.5rem 1.125rem -0.625rem rgba(0, 0, 0, 0.8),
+    0 0 1.375rem -0.3rem rgba(124, 200, 218, 0.3);
+  --nav-capsule-drag-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.66),
+    inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.2),
     0 0.625rem 1.375rem -0.75rem rgba(0, 0, 0, 0.85),
-    0 0 1.5rem -0.25rem rgba(124, 200, 218, 0.4);
+    0 0 1.5rem -0.2rem rgba(124, 200, 218, 0.4);
+  --nav-bar-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.34),
+    inset 0 -0.0625rem 0 rgba(255, 255, 255, 0.08),
+    inset 0.0625rem 0 0 rgba(255, 255, 255, 0.16),
+    inset -0.0625rem 0 0 rgba(255, 255, 255, 0.1),
+    0 1.875rem 4.375rem -1.375rem rgba(0, 0, 0, 0.7),
+    0 0.375rem 1.25rem rgba(0, 0, 0, 0.32);
   --glass-shadow: 0 1.5rem 3.75rem -1.875rem rgba(0, 0, 0, 0.7),
     0 0.1875rem 0.875rem -0.375rem rgba(0, 0, 0, 0.35);
   --pop-shadow: 0 2.125rem 5rem -1.5rem rgba(0, 0, 0, 0.75), 0 0.5rem 1.5rem -0.5rem rgba(0, 0, 0, 0.4);
-  --card-bg: rgba(34, 40, 48, 0.62);
-  --bottom-nav-bg: rgba(28, 34, 42, 0.74);
+  --card-bg: rgba(27, 33, 41, 0.72);
+  --card-bg-hover: rgba(35, 42, 52, 0.84);
+  --card-shadow: 0 0.125rem 0.5rem -0.125rem rgba(0, 0, 0, 0.3),
+    0 1.25rem 2.5rem -1.5rem rgba(0, 0, 0, 0.65);
+  --card-pop-shadow: 0 0.25rem 0.75rem -0.25rem rgba(0, 0, 0, 0.35),
+    0 2rem 3.75rem -1.5rem rgba(0, 0, 0, 0.8);
+  --bottom-nav-bg: rgba(24, 30, 38, 0.46);
+  --field-bg: rgba(10, 16, 22, 0.55);
   --btn-bg: #23748a;
   --btn-bg-hover: #2b849c;
   --brand-panel: #0f3d4f;
@@ -112,6 +153,64 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Flat colour fields behind the glass. They are solid discs, blur nothing into a
+   gradient, and give the floating layer something to pick up. */
+.app-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.app-ambient span {
+  position: absolute;
+  display: block;
+  border-radius: 999rem;
+  filter: blur(5rem);
+  opacity: 0.62;
+}
+
+.app-ambient .ambient-a {
+  top: -10rem;
+  left: -8rem;
+  width: 34rem;
+  height: 34rem;
+  background-color: #b9dfea;
+}
+
+.app-ambient .ambient-b {
+  top: 28%;
+  right: -9rem;
+  width: 30rem;
+  height: 30rem;
+  background-color: #f1dfc9;
+}
+
+.app-ambient .ambient-c {
+  bottom: -10rem;
+  left: 24%;
+  width: 30rem;
+  height: 30rem;
+  background-color: #c8e9db;
+}
+
+.dark .app-ambient span {
+  opacity: 0.42;
+}
+
+.dark .app-ambient .ambient-a {
+  background-color: #12465a;
+}
+
+.dark .app-ambient .ambient-b {
+  background-color: #26334f;
+}
+
+.dark .app-ambient .ambient-c {
+  background-color: #124538;
+}
+
 ::selection {
   background: var(--color-primary-soft);
   color: var(--color-primary-deep);
@@ -126,18 +225,16 @@ body {
   /* Functional layer: bars, sheets, menus and controls. */
   .glass {
     background-color: var(--glass-bg);
-    border: 0.0625rem solid var(--glass-border);
     box-shadow: var(--glass-rim), var(--glass-shadow);
-    -webkit-backdrop-filter: blur(var(--blur-float)) saturate(1.7);
-    backdrop-filter: blur(var(--blur-float)) saturate(1.7);
+    -webkit-backdrop-filter: blur(var(--blur-float)) saturate(1.75) brightness(1.03);
+    backdrop-filter: blur(var(--blur-float)) saturate(1.75) brightness(1.03);
   }
 
   .glass-strong {
     background-color: var(--glass-bg-strong);
-    border: 0.0625rem solid var(--glass-border);
     box-shadow: var(--glass-rim), var(--pop-shadow);
-    -webkit-backdrop-filter: blur(var(--blur-float)) saturate(1.8);
-    backdrop-filter: blur(var(--blur-float)) saturate(1.8);
+    -webkit-backdrop-filter: blur(var(--blur-float)) saturate(1.8) brightness(1.04);
+    backdrop-filter: blur(var(--blur-float)) saturate(1.8) brightness(1.04);
   }
 
   /* Round glass control: the functional layer of a bar or header. */
@@ -149,7 +246,7 @@ body {
     align-items: center;
     justify-content: center;
     border-radius: 999rem;
-    border: 0.0625rem solid var(--glass-border);
+    border: 0;
     background-color: var(--glass-bg);
     box-shadow: var(--glass-rim), 0 0.375rem 1rem -0.625rem rgba(13, 38, 54, 0.34);
     -webkit-backdrop-filter: blur(var(--blur-control)) saturate(1.8);
@@ -166,7 +263,7 @@ body {
     align-items: center;
     gap: 0.375rem;
     border-radius: 999rem;
-    border: 0.0625rem solid var(--glass-border);
+    border: 0;
     background-color: var(--glass-bg);
     box-shadow: var(--glass-rim);
     padding: 0.25rem 0.7rem;
@@ -185,38 +282,44 @@ body {
     border-color: var(--glass-line);
   }
 
-  /* Floating pill: the functional layer of the phone navigation. */
+  /* Floating Liquid Glass pill: the functional layer of the phone navigation.
+     Mostly transparent, thick blur, colour from the page behind it, and light
+     on every edge instead of a drawn outline. */
   .bottom-nav {
     background-color: var(--bottom-nav-bg);
-    border: 0.0625rem solid var(--glass-border);
-    box-shadow: var(--glass-rim), 0 1.375rem 3.125rem -1.625rem rgba(13, 38, 54, 0.34),
-      0 0.25rem 0.875rem -0.5rem rgba(13, 38, 54, 0.12);
-    -webkit-backdrop-filter: blur(var(--blur-float)) saturate(1.8);
-    backdrop-filter: blur(var(--blur-float)) saturate(1.8);
+    border: 0;
+    box-shadow: var(--nav-bar-shadow);
+    -webkit-backdrop-filter: blur(var(--blur-float)) saturate(1.85) brightness(1.05);
+    backdrop-filter: blur(var(--blur-float)) saturate(1.85) brightness(1.05);
     isolation: isolate;
     touch-action: pan-y;
+    transform: translateZ(0);
   }
 
-  /* The selected tab: a clear glass lens that glides between items. It moves by
-     transform only, so the motion stays on the compositor. */
+  /* The selected tab: a real glass lens that glides between items. It moves by
+     transform only, so the motion stays on the compositor. The small blur is
+     deliberate: it stays under 1.25rem, so the lens never stalls a frame. */
   .nav-capsule {
     position: absolute;
-    top: 0.375rem;
-    bottom: 0.375rem;
-    left: 0.375rem;
+    top: 0.3125rem;
+    bottom: 0.3125rem;
+    left: 0.3125rem;
     z-index: 0;
-    border-radius: 1.35rem;
+    border-radius: 999rem;
     background-color: var(--nav-capsule-bg);
     box-shadow: var(--nav-capsule-shadow);
+    -webkit-backdrop-filter: blur(0.5rem) saturate(1.45) brightness(1.06);
+    backdrop-filter: blur(0.5rem) saturate(1.45) brightness(1.06);
     pointer-events: none;
     transform-origin: center;
-    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 420ms var(--ease-out);
     will-change: transform;
   }
 
   /* While a finger is down, the lens is the finger: no easing at all. */
   .bottom-nav[data-drag="true"] .nav-capsule {
     transition: none;
+    box-shadow: var(--nav-capsule-drag-shadow);
   }
 
   .bottom-nav a {
@@ -225,30 +328,34 @@ body {
   }
 
   .nav-tab-icon {
-    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
+    transition: transform 260ms var(--ease-out), color 200ms ease;
   }
 
-  /* The icon under the lens lifts, as if the glass bends the light over it. */
+  .nav-tab-label {
+    transition: color 200ms ease, transform 260ms var(--ease-out);
+  }
+
+  /* The tab under the lens lifts and grows, as if the glass bends over it. */
   .bottom-nav [data-tab].is-near .nav-tab-icon {
-    transform: translateY(-0.125rem) scale(1.1);
+    transform: translateY(-0.1875rem) scale(1.14);
+  }
+
+  .bottom-nav [data-tab].is-near .nav-tab-label {
+    transform: translateY(-0.0625rem);
   }
 
   .bottom-nav [data-tab]:active .nav-tab-icon {
-    transform: scale(0.92);
+    transform: scale(0.9);
   }
 
   /* The selected tab's icon takes the brand light. */
   .nav-icon-on {
     color: var(--color-primary-deep);
-    filter: drop-shadow(0 0 0.35rem color-mix(in srgb, var(--color-primary) 45%, transparent));
+    filter: drop-shadow(0 0 0.3rem color-mix(in srgb, var(--color-primary) 38%, transparent));
   }
 
   .dark .nav-icon-on {
     color: var(--color-primary);
-  }
-
-  .dark .bottom-nav {
-    box-shadow: var(--glass-rim), 0 1.875rem 4.375rem -1.375rem rgba(0, 0, 0, 0.7), 0 0.375rem 1.25rem rgba(0, 0, 0, 0.35);
   }
 
   dialog.menu-sheet[open] {
@@ -265,36 +372,70 @@ body {
     color: #ffffff;
   }
 
-  /* Content layer: one light frost, no lens. Text stays legible. */
+  /* Content layer: one quiet frost, no lens, no outline. Cards separate from
+     the page with tone and shadow only. */
   .card {
     min-width: 0;
     border-radius: 1.75rem;
     background-color: var(--card-bg);
-    border: 0.0625rem solid rgba(255, 255, 255, 0.75);
-    box-shadow: 0 0 0 0.0625rem rgba(16, 40, 56, 0.035), var(--glass-rim), var(--glass-shadow);
-    -webkit-backdrop-filter: blur(var(--blur-content)) saturate(1.7);
-    backdrop-filter: blur(var(--blur-content)) saturate(1.7);
-    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms ease,
-      background-color 220ms ease, border-color 220ms ease;
+    border: 0;
+    box-shadow: var(--card-shadow);
+    -webkit-backdrop-filter: blur(var(--blur-content)) saturate(1.6);
+    backdrop-filter: blur(var(--blur-content)) saturate(1.6);
+    transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out),
+      background-color 220ms ease;
   }
 
   .card.bg-white {
     background-color: #ffffff;
   }
 
-  .card-hover:hover,
-  .card:hover {
-    border-color: color-mix(in srgb, #ffffff 88%, transparent);
+  .card.bg-white:hover {
+    background-color: #ffffff;
   }
 
-  .card-hover:hover {
-    transform: translateY(-0.125rem);
-    box-shadow: var(--glass-rim), var(--pop-shadow);
+  /* Hover only where a real pointer exists. Touch taps must not leave a card lifted. */
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover,
+    .card-hover:hover {
+      transform: translateY(-0.25rem) scale(1.012);
+      background-color: var(--card-bg-hover);
+      box-shadow: var(--card-pop-shadow);
+      position: relative;
+      z-index: 1;
+    }
   }
 
-  .dark .card-hover:hover,
-  .dark .card:hover {
-    border-color: rgba(190, 232, 242, 0.26);
+  .card:active {
+    transform: translateY(-0.0625rem) scale(0.988);
+    transition-duration: 90ms;
+  }
+
+  /* Cards that hold a form or a skeleton stay still while people work in them. */
+  .card-static:hover,
+  .card-static:active {
+    transform: none;
+    background-color: var(--card-bg);
+    box-shadow: var(--card-shadow);
+  }
+
+  /* Small borderless row tiles used for actions and quick links. */
+  .tile {
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--color-surface-2) 72%, transparent);
+    transition: transform 180ms var(--ease-out), background-color 180ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tile:hover {
+      transform: translateY(-0.125rem) scale(1.012);
+      background-color: color-mix(in srgb, var(--color-surface-2) 100%, transparent);
+    }
+  }
+
+  .tile:active {
+    transform: scale(0.98);
+    transition-duration: 90ms;
   }
 
   .fade-up {
@@ -345,9 +486,8 @@ body {
 
   .btn-secondary {
     @apply btn text-ink;
-    background-color: var(--glass-bg);
-    border-color: var(--glass-border);
-    box-shadow: var(--glass-rim), 0 0.375rem 1rem -0.625rem rgba(14, 70, 92, 0.3);
+    background-color: var(--glass-bg-strong);
+    box-shadow: var(--glass-rim), 0 0.375rem 1rem -0.625rem rgba(14, 70, 92, 0.24);
     -webkit-backdrop-filter: blur(var(--blur-control)) saturate(1.8);
     backdrop-filter: blur(var(--blur-control)) saturate(1.8);
   }
@@ -373,20 +513,25 @@ body {
   }
 
   .input {
-    @apply min-h-10 w-full rounded-2xl border px-3.5 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25;
-    transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+    @apply min-h-10 w-full rounded-2xl border-0 px-3.5 py-2 text-sm text-ink placeholder:text-muted/70 focus:outline-none;
+    transition: box-shadow 140ms ease, background-color 140ms ease;
+    background-color: var(--field-bg);
+    box-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.55),
+      inset 0 0.125rem 0.4375rem rgba(14, 70, 92, 0.06);
+    -webkit-backdrop-filter: blur(var(--blur-control)) saturate(1.6);
+    backdrop-filter: blur(var(--blur-control)) saturate(1.6);
+  }
+
+  .input:focus {
     background-color: var(--glass-bg-strong);
-    border-color: var(--glass-line);
-    box-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.7),
-      inset 0 0.125rem 0.375rem rgba(14, 70, 92, 0.06), var(--glass-rim);
-    -webkit-backdrop-filter: blur(var(--blur-control)) saturate(1.7);
-    backdrop-filter: blur(var(--blur-control)) saturate(1.7);
+    box-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.6),
+      0 0 0 0.1875rem color-mix(in srgb, var(--color-primary) 22%, transparent);
   }
 
   .dark .input {
-    background: rgba(10, 22, 27, 0.5);
-    box-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.07),
-      inset 0 0.125rem 0.5rem rgba(0, 0, 0, 0.25);
+    background: var(--field-bg);
+    box-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.06),
+      inset 0 0.125rem 0.4375rem rgba(0, 0, 0, 0.22);
   }
 
   .label {
@@ -397,44 +542,38 @@ body {
     @apply mt-1 text-xs text-muted;
   }
 
-  /* A badge is small: a tint and a lit edge read as glass, a blur does not. */
+  /* A badge is a small tinted pill: no edge, no blur. */
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold;
-    box-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.45);
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold;
+    box-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.3);
   }
 
   .badge-neutral {
     @apply badge bg-surface-2 text-muted;
-    border-color: var(--glass-line);
   }
 
   .badge-primary {
     @apply badge bg-primary-soft text-primary-deep;
-    border-color: color-mix(in srgb, var(--color-primary) 24%, transparent);
   }
 
   .badge-success {
     @apply badge bg-accent-soft text-accent;
-    border-color: color-mix(in srgb, var(--color-accent) 26%, transparent);
   }
 
   .badge-danger {
     @apply badge bg-red-100 text-danger dark:bg-red-950/60;
-    border-color: color-mix(in srgb, var(--color-danger) 24%, transparent);
   }
 
   .badge-warning {
     @apply badge bg-amber-100 text-warning dark:bg-amber-950/60;
-    border-color: color-mix(in srgb, var(--color-warning) 26%, transparent);
   }
 
   .table-wrap {
-    @apply w-full overflow-x-auto rounded-3xl border;
+    @apply w-full overflow-x-auto rounded-3xl;
     background-color: var(--glass-bg);
-    border-color: var(--glass-border);
-    box-shadow: var(--glass-highlight);
-    -webkit-backdrop-filter: blur(var(--blur-content)) saturate(1.7);
-    backdrop-filter: blur(var(--blur-content)) saturate(1.7);
+    box-shadow: var(--card-shadow);
+    -webkit-backdrop-filter: blur(var(--blur-content)) saturate(1.6);
+    backdrop-filter: blur(var(--blur-content)) saturate(1.6);
   }
 
   .card > .table-wrap {
@@ -576,6 +715,18 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .card:hover,
+  .card:active,
+  .card-hover:hover,
+  .tile:hover,
+  .tile:active {
+    transform: none !important;
+  }
+  .bottom-nav [data-tab].is-near .nav-tab-icon,
+  .bottom-nav [data-tab].is-near .nav-tab-label,
+  .bottom-nav [data-tab]:active .nav-tab-icon {
+    transform: none !important;
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -668,7 +819,7 @@ body {
   align-items: center;
   gap: 0.65rem;
   border-radius: 999rem;
-  border: 0.0625rem solid var(--glass-border);
+  border: 0;
   background-color: var(--glass-bg);
   box-shadow: var(--glass-rim), 0 0.375rem 1rem -0.625rem rgba(14, 70, 92, 0.35);
   -webkit-backdrop-filter: blur(var(--blur-control)) saturate(1.8);
@@ -684,12 +835,12 @@ body {
 }
 
 .dark .eduman-select-trigger {
-  background: rgba(10, 22, 27, 0.5);
+  background: var(--field-bg);
 }
 
 .eduman-select-trigger:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
-  box-shadow: var(--glass-rim), 0 0.625rem 1.5rem -0.875rem rgba(14, 70, 92, 0.45);
+  background-color: var(--glass-bg-strong);
+  box-shadow: var(--glass-rim), 0 0.625rem 1.5rem -0.875rem rgba(14, 70, 92, 0.4);
 }
 
 .eduman-select-trigger:active {
@@ -697,8 +848,7 @@ body {
 }
 
 .eduman-select-trigger[aria-expanded="true"] {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--color-primary) 22%, transparent);
+  box-shadow: var(--glass-rim), 0 0 0 0.1875rem color-mix(in srgb, var(--color-primary) 22%, transparent);
 }
 
 .eduman-select-trigger:disabled {
@@ -763,7 +913,6 @@ body {
   gap: 0.5rem;
   margin: 0.125rem 0.125rem 0.375rem;
   border-radius: 1rem;
-  border: 0.0625rem solid var(--glass-line);
   background: color-mix(in srgb, var(--color-surface-2) 80%, transparent);
   padding: 0 0.75rem;
 }
@@ -861,7 +1010,7 @@ body {
   justify-content: center;
   gap: 0.5rem;
   border-radius: 999rem;
-  border: 0.0625rem solid var(--glass-border);
+  border: 0;
   background-color: var(--glass-bg);
   box-shadow: var(--glass-rim), 0 0.25rem 0.75rem -0.5rem rgba(14, 70, 92, 0.28);
   -webkit-backdrop-filter: blur(var(--blur-control)) saturate(1.7);
@@ -939,7 +1088,6 @@ body {
 .password-checklist {
   margin-top: 0.625rem;
   border-radius: 1.125rem;
-  border: 0.0625rem solid var(--glass-line);
   background: color-mix(in srgb, var(--color-surface-2) 65%, transparent);
   padding: 0.75rem 0.875rem;
 }
@@ -980,7 +1128,6 @@ body {
 .btn-google {
   @apply btn text-ink;
   background-color: var(--glass-bg-strong);
-  border: 0.0625rem solid var(--glass-border);
   box-shadow: var(--glass-rim), 0 0.375rem 1rem -0.75rem rgba(14, 70, 92, 0.35);
   -webkit-backdrop-filter: blur(var(--blur-control)) saturate(1.7);
   backdrop-filter: blur(var(--blur-control)) saturate(1.7);
@@ -993,7 +1140,6 @@ body {
 
 .demo-card {
   border-radius: 1.75rem;
-  border: 0.0625rem solid var(--glass-border);
   background-color: var(--glass-bg);
   box-shadow: var(--glass-rim), var(--glass-shadow);
   -webkit-backdrop-filter: blur(var(--blur-float)) saturate(1.8);
@@ -1019,18 +1165,18 @@ body {
   align-items: center;
   gap: 0.45rem;
   border-radius: 1.125rem;
-  border: 0.0625rem solid var(--glass-line);
-  background: color-mix(in srgb, var(--color-surface-2) 55%, transparent);
+  background: color-mix(in srgb, var(--color-surface-2) 65%, transparent);
   padding: 0.7rem 0.4rem;
   text-align: center;
-  transition: transform 140ms ease, border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, box-shadow 160ms ease;
 }
 
-.demo-role:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
-  background: color-mix(in srgb, var(--color-primary-soft) 45%, transparent);
-  box-shadow: 0 0.625rem 1.5rem -1rem rgba(14, 70, 92, 0.5);
-  transform: translateY(-0.125rem);
+@media (hover: hover) and (pointer: fine) {
+  .demo-role:hover {
+    background: color-mix(in srgb, var(--color-primary-soft) 50%, transparent);
+    box-shadow: 0 0.625rem 1.5rem -1rem rgba(14, 70, 92, 0.45);
+    transform: translateY(-0.125rem) scale(1.01);
+  }
 }
 
 .demo-role:active {

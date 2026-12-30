@@ -58,7 +58,7 @@ export function GoogleButton({
         {loading ? "Opening Google…" : label}
       </button>
       {message ? (
-        <p className="rounded-2xl border border-[color:var(--glass-line)] bg-surface-2/70 px-3 py-2 text-xs text-muted">
+        <p className="rounded-2xl bg-surface-2/70 px-3.5 py-2.5 text-xs text-muted">
           {message}
         </p>
       ) : null}

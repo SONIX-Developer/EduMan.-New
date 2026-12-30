@@ -204,7 +204,7 @@ export function CsvImport({ batches }: { batches: BatchOption[] }) {
           <Alert tone="error">Could not read any rows. Check the header and try again.</Alert>
         ) : (
           <div className="card overflow-hidden">
-            <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <div className="flex items-center justify-between px-4 py-4">
               <h2 className="text-sm font-semibold text-ink">Preview</h2>
               {errorCount > 0 ? (
                 <Badge tone="danger">{errorCount} need fixes</Badge>
@@ -246,7 +246,7 @@ export function CsvImport({ batches }: { batches: BatchOption[] }) {
                 </tbody>
               </table>
             </div>
-            <form action={importStudents} className="border-t border-line p-4">
+            <form action={importStudents} className="p-4">
               <input type="hidden" name="rows" value={payload} />
               <button type="submit" className="btn-primary" disabled={errorCount > 0 || parsed.length === 0}>
                 Import {parsed.length - errorCount} student{parsed.length - errorCount === 1 ? "" : "s"}

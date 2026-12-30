@@ -271,7 +271,7 @@ export default async function SearchPage({
         <div className="space-y-6">
           {studentRows.length > 0 ? (
             <Card>
-              <h2 className="border-b border-line px-4 py-3 text-sm font-semibold">Students</h2>
+              <h2 className="px-4 pb-1 pt-3 text-sm font-semibold">Students</h2>
               <ul className="divide-y divide-line">
                 {studentRows.map((student) => (
                   <li key={student.id}>
@@ -290,7 +290,7 @@ export default async function SearchPage({
 
           {staffRows.length > 0 ? (
             <Card>
-              <h2 className="border-b border-line px-4 py-3 text-sm font-semibold">Staff</h2>
+              <h2 className="px-4 pb-1 pt-3 text-sm font-semibold">Staff</h2>
               <ul className="divide-y divide-line">
                 {staffRows.map((member) => (
                   <li key={member.email} className="flex items-center justify-between gap-3 px-4 py-3">
@@ -307,7 +307,7 @@ export default async function SearchPage({
 
           {batchRows.length > 0 ? (
             <Card>
-              <h2 className="border-b border-line px-4 py-3 text-sm font-semibold">Batches</h2>
+              <h2 className="px-4 pb-1 pt-3 text-sm font-semibold">Batches</h2>
               <ul className="divide-y divide-line">
                 {batchRows.map((batch) => (
                   <li key={batch.id}>
@@ -323,7 +323,7 @@ export default async function SearchPage({
 
           {workRows.length > 0 ? (
             <Card>
-              <h2 className="border-b border-line px-4 py-3 text-sm font-semibold">Homework & classwork</h2>
+              <h2 className="px-4 pb-1 pt-3 text-sm font-semibold">Homework & classwork</h2>
               <ul className="divide-y divide-line">
                 {workRows.map((work) => (
                   <li key={work.id} className="px-4 py-3">
@@ -337,7 +337,7 @@ export default async function SearchPage({
 
           {circularRows.length > 0 ? (
             <Card>
-              <h2 className="border-b border-line px-4 py-3 text-sm font-semibold">Circulars</h2>
+              <h2 className="px-4 pb-1 pt-3 text-sm font-semibold">Circulars</h2>
               <ul className="divide-y divide-line">
                 {circularRows.map((circular) => (
                   <li key={circular.id}>
@@ -355,7 +355,7 @@ export default async function SearchPage({
 
           {queryRows.length > 0 ? (
             <Card>
-              <h2 className="border-b border-line px-4 py-3 text-sm font-semibold">Queries</h2>
+              <h2 className="px-4 pb-1 pt-3 text-sm font-semibold">Queries</h2>
               <ul className="divide-y divide-line">
                 {queryRows.map((item) => (
                   <li key={item.id}>

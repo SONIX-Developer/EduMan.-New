@@ -71,7 +71,7 @@ export default async function OnboardingPage({
 
         {pending.length > 0 ? (
           <section className="card mb-6 overflow-hidden">
-            <div className="border-b border-line bg-accent-soft/30 px-4 py-3">
+            <div className="rounded-2xl bg-accent-soft/35 px-4 py-3">
               <h2 className="text-sm font-semibold text-accent">Pending invitations</h2>
             </div>
             <ul className="divide-y divide-line">
@@ -130,7 +130,7 @@ export default async function OnboardingPage({
             <textarea id="address" name="address" rows={2} className="input" placeholder="Street, city, state, PIN" />
           </Field>
 
-          <div className="border-t border-line pt-5">
+          <div className="pt-2">
             <h2 className="text-base font-semibold text-ink">First academic session</h2>
             <p className="mt-0.5 text-xs text-muted">
               A session groups batches, attendance and fees. You can add more later.

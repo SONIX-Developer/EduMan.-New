@@ -88,7 +88,7 @@ export default async function QueryDetailPage({
         </Card>
 
         {replies.map(({ reply, authorName, authorRole }) => (
-          <Card key={reply.id} className={authorRole === "parent" ? "" : "border-primary/25"}>
+          <Card key={reply.id} className={authorRole === "parent" ? "" : "bg-primary-soft/25"}>
             <div className="flex gap-3 p-4">
               <Avatar first={authorName.charAt(0)} last={authorName.split(" ")[1]} />
               <div className="min-w-0 flex-1">

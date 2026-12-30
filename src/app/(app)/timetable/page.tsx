@@ -164,7 +164,7 @@ export default async function TimetablePage({
             const daySlots = slots.filter(({ slot }) => slot.dayOfWeek === day);
             return (
               <div key={day} className="card overflow-hidden">
-                <div className="flex items-center justify-between border-b border-line bg-surface-2 px-3 py-2">
+                <div className="flex items-center justify-between rounded-t-3xl bg-surface-2 px-3 py-2.5">
                   <span className="text-xs font-semibold uppercase tracking-wide text-muted">{WEEKDAYS[day]}</span>
                   <span className="text-[0.6875rem] text-muted">{daySlots.length} period{daySlots.length === 1 ? "" : "s"}</span>
                 </div>

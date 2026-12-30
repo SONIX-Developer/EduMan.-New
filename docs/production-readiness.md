@@ -46,12 +46,12 @@ Hyperdrive, Better Auth, and R2 or database storage for uploads.
 
 | # | Point | State |
 |---|-------|-------|
-| 21 | Responsive layouts | Every page is checked at 390, 768 and 1440 px with zero horizontal overflow. The phone uses the floating glass nav, tablets and desktops use the sidebar. |
-| 22 | Page transitions | Small, fast state transitions (press, hover, pop-in, fade-up). Route changes use the Next router cache. No long page-level animation. |
-| 23 | Skeleton loaders | `src/app/(app)/loading.tsx` shows a shaped skeleton while a route loads. |
-| 24 | Empty states | `EmptyState` is used on every list, with the next action when the user can act. |
-| 25 | Optimistic UI | Forms submit with Next server actions and show a busy state on the button. Full optimistic updates are not used, because a fee receipt must come from the server. |
-| 26 | Layout shift | Images carry width and height, cards have fixed minimum heights, and the nav pill reserves its space. |
+| 21 | Responsive layouts | Every page is checked at 390, 768 and 1920 px with zero horizontal overflow. The phone uses the floating Liquid Glass pill with icons and labels; tablets and desktops use the sidebar. Cards, tiles and bars have no outlines at any width. |
+| 22 | Page transitions | Small, fast state transitions on shared curves (`--ease-out`, 220ms): card and tile lift, press scale, pop-in, fade-up and the lens spring. Hover lift is gated to fine pointers, and reduced motion removes it. Route changes use the Next router cache. No long page-level animation. |
+| 23 | Skeleton loaders | `src/app/(app)/loading.tsx` shows a shaped, outline-free skeleton card while a route loads. |
+| 24 | Empty states | `EmptyState` is used on every list, with a short next action when the user can act. The owner dashboard folds an empty action list into one compact "All caught up" row. |
+| 25 | Optimistic UI | Quick client actions (theme, profile menu, search, the bottom-nav lens and route selection) update at once. Forms submit with Next server actions and show a busy state on the button; money and attendance records wait for the server receipt or finalisation before they change. |
+| 26 | Layout shift | Images carry width and height, stat cards have a stable minimum height, and the nav pill reserves its space and labels. |
 
 ## 05 SCALABLE
 

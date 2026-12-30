@@ -182,7 +182,7 @@ export default async function ReportsPage({
                 { kind: "exams", label: "Exam results", hint: "Subject marks and pass/fail" },
                 { kind: "staff", label: "Staff list", hint: "Roles and accounts" },
               ].map((report) => (
-                <a key={report.kind} href={reportLink(report.kind)} className="flex items-center justify-between gap-3 rounded border border-line px-3 py-2.5 hover:bg-surface-2">
+                <a key={report.kind} href={reportLink(report.kind)} className="tile flex items-center justify-between gap-3 px-3.5 py-3">
                   <span>
                     <span className="block text-sm font-medium text-ink">{report.label}</span>
                     <span className="block text-[0.6875rem] text-muted">{report.hint}</span>
